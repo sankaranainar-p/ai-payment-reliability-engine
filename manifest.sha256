@@ -107,6 +107,16 @@ sha256: 6772f98d9da3ce33b4b8f885204503415f7271dc8caf0492dd8f34a3629c97dc
 size_bytes: 91872
 git_commit: 37f65c3a
 
+path: /Users/Sankar/ai-research-development/ai-agentic-works/ai-payment-reliability-engine/bench/ablation_task1.3_tier1_2_graph_boost.py
+sha256: b69099863cf575fa1d0bc5f548405e522fc01a2788f83b1fc7e75c120bee529c
+size_bytes: 14674
+git_commit: d65b58f0
+
+path: /Users/Sankar/ai-research-development/ai-agentic-works/ai-payment-reliability-engine/bench/ablation_task1.3_tier1_2_graph_boost_output.txt
+sha256: 61e85dba7aee35e4567c7c840fcafa5817945b35e2b8218b073eb9f814a02db5
+size_bytes: 21805
+git_commit: d65b58f0
+
 # NOTES (history, not open findings)
 # - loso_task1.3.py / _output.txt: Task 1.3 two-fold LOSO (RE1-OB <-> RE2-TT,
 #   RE1-SS excluded per Task 1.3a). Both folds land at or below their own
@@ -183,3 +193,23 @@ git_commit: 37f65c3a
 #   entries at N=67 and N=74 cover this). Separate-vs-merged reporting for the
 #   paper (two per-dataset faithfulness figures vs. one pooled figure) is
 #   tracked as an open decision, not resolved by this promotion.
+# - ablation_task1.3_tier1_2_graph_boost.py / _output.txt: Task 1.3 Tier-1
+#   ablation 2, EvidenceRanker.boost_graph_path disabled vs. production.
+#   RE1-OB/RE1-SS confirmed architecturally inert (0/125 cases each have any
+#   trace-derived topology -- boost_graph_path is a structural no-op there
+#   regardless of any per-case alert/evidence content). Of RE2-TT's 90 cases,
+#   27 are structurally eligible (alert's service present in topology AND
+#   >=1 evidence item within the 2-hop boost radius); ranked-order changes in
+#   19/27 (0.7037) -- correct denominator, not naive all-90 (which would read
+#   0.2111 and understate the effect where the mechanism was actually live).
+#   Follow-up check against A7's actual A8 input vector (PACK_FEATURE_NAMES,
+#   29 features -- only 7 are ev_top1_<family>; the other 22 include
+#   ev_<family>_rankrecip / _topk_count, which read rank position beyond
+#   top-1) found 16 of the 19 reordered cases change >=1 A8 feature value;
+#   only 3 leave the full vector bit-identical. So while zero cases flip
+#   pack_top1_family's correctness relative to ground truth in either
+#   direction (no TOWARD/AWAY among the 19), the boost does reach the
+#   triage model's real input features on this data via rankrecip/
+#   topk_count -- "this boost cannot leak into A7 triage" is not a correct
+#   summary; the leak exists but doesn't (on this run) change which family
+#   wins the #1 slot.
