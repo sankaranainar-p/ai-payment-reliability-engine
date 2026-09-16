@@ -1,0 +1,164 @@
+================================================================================================
+STEP 1 -- PER-DATASET TOPOLOGY AVAILABILITY CHECK (re-derived from the adapter, not just file scan)
+================================================================================================
+  RE1-OB   n_cases=125  cases_with_nonempty_topology=  0  cases_with_alert_service_in_topology=  0 -- ARCHITECTURALLY INERT: boost_graph_path is a no-op for every case in this dataset
+  RE1-SS   n_cases=125  cases_with_nonempty_topology=  0  cases_with_alert_service_in_topology=  0 -- ARCHITECTURALLY INERT: boost_graph_path is a no-op for every case in this dataset
+  RE2-TT   n_cases= 90  cases_with_nonempty_topology= 90  cases_with_alert_service_in_topology= 27
+================================================================================================
+STEP 2 -- ABLATION: boost enabled (production) vs. disabled, per case
+================================================================================================
+Restricted to RE2-TT (the only dataset with any case where the boost could structurally fire),
+and within RE2-TT, the denominator below is further narrowed in STEP 3 to cases where at least
+one evidence item actually sat within the 2-hop boost radius of the alert's service.
+
+================================================================================================
+PER-CASE CHANGE TABLE (RE2-TT, n=90)
+================================================================================================
+case_id                                raw_fault gt_fam   alert_svc              in_topo elig fire  chg top1_boost top1_noboost A8_feats_changed  direction
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+RE2-TT_ts-auth-service_cpu_1           cpu      cpu      ts-auth-service        True    1435 True  True other      other        ev_disk_rankrecip no top1-family effect (order changed below top1)
+RE2-TT_ts-auth-service_cpu_2           cpu      cpu      ts-admin-basic-info-service True     624 True  True other      other        ev_cpu_rankrecip,ev_socket_rankrecip,ev_cpu_topk_count,ev_latency_topk_count no top1-family effect (order changed below top1)
+RE2-TT_ts-auth-service_cpu_3           cpu      cpu      ts-auth-service        True    1387 True  True other      other        ev_socket_rankrecip no top1-family effect (order changed below top1)
+RE2-TT_ts-auth-service_delay_1         delay    latency  ts-food-mongo          False      0 False False other      other        -                 n/a (boost could not fire)
+RE2-TT_ts-auth-service_delay_2         delay    latency  ts-config-mongo        False      0 False False other      other        -                 n/a (boost could not fire)
+RE2-TT_ts-auth-service_delay_3         delay    latency  ts-config-mongo        False      0 False False socket     socket       -                 n/a (boost could not fire)
+RE2-TT_ts-auth-service_disk_1          disk     disk     ts-assurance-mongo     False      0 False False other      other        -                 n/a (boost could not fire)
+RE2-TT_ts-auth-service_disk_2          disk     disk     ts-config-mongo        False      0 False False other      other        -                 n/a (boost could not fire)
+RE2-TT_ts-auth-service_disk_3          disk     disk     ts-admin-order-service False      0 False False other      other        -                 n/a (boost could not fire)
+RE2-TT_ts-auth-service_loss_1          loss     network  ts-basic-service       True    1054 True  True cpu        latency      ev_cpu_rankrecip,ev_disk_rankrecip,ev_socket_rankrecip,ev_latency_rankrecip,ev_top1_cpu,ev_top1_latency no top1-family effect (order changed below top1)
+RE2-TT_ts-auth-service_loss_2          loss     network  ts-order-other-mongo   False      0 False False other      other        -                 n/a (boost could not fire)
+RE2-TT_ts-auth-service_loss_3          loss     network  ts-contacts-mongo      False      0 False False other      other        -                 n/a (boost could not fire)
+RE2-TT_ts-auth-service_mem_1           mem      memory   ts-assurance-mongo     False      0 False False disk       disk         -                 n/a (boost could not fire)
+RE2-TT_ts-auth-service_mem_2           mem      memory   ts-admin-user-service  False      0 False False other      other        -                 n/a (boost could not fire)
+RE2-TT_ts-auth-service_mem_3           mem      memory   ts-config-mongo        False      0 False False memory     memory       -                 n/a (boost could not fire)
+RE2-TT_ts-auth-service_socket_1        socket   socket   ts-assurance-mongo     False      0 False False other      other        -                 n/a (boost could not fire)
+RE2-TT_ts-auth-service_socket_2        socket   socket   ts-config-service      True    1304 True  True latency    latency      ev_socket_rankrecip,ev_cpu_topk_count,ev_socket_topk_count no top1-family effect (order changed below top1)
+RE2-TT_ts-auth-service_socket_3        socket   socket   ts-route-service       True    1610 True  True latency    latency      ev_socket_rankrecip,ev_other_rankrecip,ev_cpu_topk_count,ev_latency_topk_count no top1-family effect (order changed below top1)
+RE2-TT_ts-order-service_cpu_1          cpu      cpu      ts-contacts-service    True    1351 True  True other      other        ev_memory_rankrecip no top1-family effect (order changed below top1)
+RE2-TT_ts-order-service_cpu_2          cpu      cpu      ts-auth-mongo          False      0 False False latency    latency      -                 n/a (boost could not fire)
+RE2-TT_ts-order-service_cpu_3          cpu      cpu      ts-config-mongo        False      0 False False other      other        -                 n/a (boost could not fire)
+RE2-TT_ts-order-service_delay_1        delay    latency  ts-cancel-service      False      0 False False other      other        -                 n/a (boost could not fire)
+RE2-TT_ts-order-service_delay_2        delay    latency  ts-assurance-mongo     False      0 False False latency    latency      -                 n/a (boost could not fire)
+RE2-TT_ts-order-service_delay_3        delay    latency  ts-assurance-mongo     False      0 False False latency    latency      -                 n/a (boost could not fire)
+RE2-TT_ts-order-service_disk_1         disk     disk     ts-auth-mongo          False      0 False False disk       disk         -                 n/a (boost could not fire)
+RE2-TT_ts-order-service_disk_2         disk     disk     ts-admin-route-service False      0 False False other      other        -                 n/a (boost could not fire)
+RE2-TT_ts-order-service_disk_3         disk     disk     ts-basic-service       True      70 True  False other      other        -                 no change
+RE2-TT_ts-order-service_loss_1         loss     network  ts-admin-basic-info-service True     340 True  True other      other        -                 no top1-family effect (order changed below top1)
+RE2-TT_ts-order-service_loss_2         loss     network  ts-preserve-other-mongo False      0 False False latency    latency      -                 n/a (boost could not fire)
+RE2-TT_ts-order-service_loss_3         loss     network  ts-consign-price-mongo False      0 False False latency    latency      -                 n/a (boost could not fire)
+RE2-TT_ts-order-service_mem_1          mem      memory   ts-price-service       True     126 True  True latency    latency      ev_disk_rankrecip,ev_socket_rankrecip,ev_other_rankrecip no top1-family effect (order changed below top1)
+RE2-TT_ts-order-service_mem_2          mem      memory   ts-config-mongo        False      0 False False memory     memory       -                 n/a (boost could not fire)
+RE2-TT_ts-order-service_mem_3          mem      memory   ts-config-mongo        False      0 False False latency    latency      -                 n/a (boost could not fire)
+RE2-TT_ts-order-service_socket_1       socket   socket   ts-admin-travel-service True     872 True  False other      other        -                 no change
+RE2-TT_ts-order-service_socket_2       socket   socket   ts-contacts-mongo      False      0 False False other      other        -                 n/a (boost could not fire)
+RE2-TT_ts-order-service_socket_3       socket   socket   ts-config-mongo        False      0 False False other      other        -                 n/a (boost could not fire)
+RE2-TT_ts-route-service_cpu_1          cpu      cpu      ts-admin-route-service False      0 False False other      other        -                 n/a (boost could not fire)
+RE2-TT_ts-route-service_cpu_2          cpu      cpu      ts-notification-mongo  False      0 False False latency    latency      -                 n/a (boost could not fire)
+RE2-TT_ts-route-service_cpu_3          cpu      cpu      ts-admin-travel-service True      52 True  False other      other        -                 no change
+RE2-TT_ts-route-service_delay_1        delay    latency  ts-inside-payment-mongo False      0 False False other      other        -                 n/a (boost could not fire)
+RE2-TT_ts-route-service_delay_2        delay    latency  ts-news-service        False      0 False False latency    latency      -                 n/a (boost could not fire)
+RE2-TT_ts-route-service_delay_3        delay    latency  ts-consign-price-mongo False      0 False False latency    latency      -                 n/a (boost could not fire)
+RE2-TT_ts-route-service_disk_1         disk     disk     ts-admin-basic-info-service True     144 True  False other      other        -                 no change
+RE2-TT_ts-route-service_disk_2         disk     disk     ts-assurance-service   True    1397 True  True disk       disk         ev_memory_rankrecip,ev_socket_rankrecip,ev_socket_topk_count,ev_latency_topk_count no top1-family effect (order changed below top1)
+RE2-TT_ts-route-service_disk_3         disk     disk     ts-auth-mongo          False      0 False False other      other        -                 n/a (boost could not fire)
+RE2-TT_ts-route-service_loss_1         loss     network  ts-avatar-service      False      0 False False latency    latency      -                 n/a (boost could not fire)
+RE2-TT_ts-route-service_loss_2         loss     network  ts-admin-travel-service True    1240 True  True latency    latency      ev_cpu_rankrecip,ev_socket_rankrecip,ev_other_rankrecip no top1-family effect (order changed below top1)
+RE2-TT_ts-route-service_loss_3         loss     network  ts-config-mongo        False      0 False False other      other        -                 n/a (boost could not fire)
+RE2-TT_ts-route-service_mem_1          mem      memory   ts-consign-price-service True      36 True  True other      other        ev_cpu_rankrecip,ev_memory_rankrecip,ev_disk_rankrecip no top1-family effect (order changed below top1)
+RE2-TT_ts-route-service_mem_2          mem      memory   ts-auth-mongo          False      0 False False memory     memory       -                 n/a (boost could not fire)
+RE2-TT_ts-route-service_mem_3          mem      memory   ts-admin-user-service  False      0 False False latency    latency      -                 n/a (boost could not fire)
+RE2-TT_ts-route-service_socket_1       socket   socket   ts-admin-basic-info-service True     183 True  True latency    latency      ev_cpu_rankrecip,ev_socket_rankrecip no top1-family effect (order changed below top1)
+RE2-TT_ts-route-service_socket_2       socket   socket   ts-config-mongo        False      0 False False latency    latency      -                 n/a (boost could not fire)
+RE2-TT_ts-route-service_socket_3       socket   socket   ts-consign-mongo       False      0 False False latency    latency      -                 n/a (boost could not fire)
+RE2-TT_ts-train-service_cpu_1          cpu      cpu      ts-admin-order-service False      0 False False other      other        -                 n/a (boost could not fire)
+RE2-TT_ts-train-service_cpu_2          cpu      cpu      ts-admin-basic-info-service True     629 True  False other      other        -                 no change
+RE2-TT_ts-train-service_cpu_3          cpu      cpu      ts-admin-basic-info-service True     642 True  True other      other        ev_socket_rankrecip,ev_cpu_topk_count,ev_latency_topk_count no top1-family effect (order changed below top1)
+RE2-TT_ts-train-service_delay_1        delay    latency  ts-admin-user-service  False      0 False False other      other        -                 n/a (boost could not fire)
+RE2-TT_ts-train-service_delay_2        delay    latency  ts-assurance-mongo     False      0 False False other      other        -                 n/a (boost could not fire)
+RE2-TT_ts-train-service_delay_3        delay    latency  ts-contacts-mongo      False      0 False False other      other        -                 n/a (boost could not fire)
+RE2-TT_ts-train-service_disk_1         disk     disk     ts-admin-order-service False      0 False False other      other        -                 n/a (boost could not fire)
+RE2-TT_ts-train-service_disk_2         disk     disk     ts-admin-order-service False      0 False False disk       disk         -                 n/a (boost could not fire)
+RE2-TT_ts-train-service_disk_3         disk     disk     ts-admin-order-service False      0 False False other      other        -                 n/a (boost could not fire)
+RE2-TT_ts-train-service_loss_1         loss     network  ts-ui-dashboard        False      0 False False other      other        -                 n/a (boost could not fire)
+RE2-TT_ts-train-service_loss_2         loss     network  ts-payment-mongo       False      0 False False other      other        -                 n/a (boost could not fire)
+RE2-TT_ts-train-service_loss_3         loss     network  ts-admin-route-service False      0 False False latency    latency      -                 n/a (boost could not fire)
+RE2-TT_ts-train-service_mem_1          mem      memory   ts-cancel-service      False      0 False False other      other        -                 n/a (boost could not fire)
+RE2-TT_ts-train-service_mem_2          mem      memory   ts-admin-order-service False      0 False False memory     memory       -                 n/a (boost could not fire)
+RE2-TT_ts-train-service_mem_3          mem      memory   ts-auth-service        True    1391 True  True latency    latency      -                 no top1-family effect (order changed below top1)
+RE2-TT_ts-train-service_socket_1       socket   socket   ts-admin-route-service False      0 False False other      other        -                 n/a (boost could not fire)
+RE2-TT_ts-train-service_socket_2       socket   socket   ts-admin-order-service False      0 False False other      other        -                 n/a (boost could not fire)
+RE2-TT_ts-train-service_socket_3       socket   socket   ts-auth-service        True    1476 True  False other      other        -                 no change
+RE2-TT_ts-travel-service_cpu_1         cpu      cpu      ts-config-mongo        False      0 False False other      other        -                 n/a (boost could not fire)
+RE2-TT_ts-travel-service_cpu_2         cpu      cpu      ts-config-mongo        False      0 False False other      other        -                 n/a (boost could not fire)
+RE2-TT_ts-travel-service_cpu_3         cpu      cpu      ts-news-service        False      0 False False latency    latency      -                 n/a (boost could not fire)
+RE2-TT_ts-travel-service_delay_1       delay    latency  ts-admin-route-service False      0 False False other      other        -                 n/a (boost could not fire)
+RE2-TT_ts-travel-service_delay_2       delay    latency  ts-admin-travel-service True    1484 True  True other      other        ev_cpu_rankrecip  no top1-family effect (order changed below top1)
+RE2-TT_ts-travel-service_delay_3       delay    latency  ts-ui-dashboard        False      0 False False other      other        -                 n/a (boost could not fire)
+RE2-TT_ts-travel-service_disk_1        disk     disk     ts-admin-basic-info-service True     606 True  False other      other        -                 no change
+RE2-TT_ts-travel-service_disk_2        disk     disk     ts-admin-route-service False      0 False False disk       disk         -                 n/a (boost could not fire)
+RE2-TT_ts-travel-service_disk_3        disk     disk     ts-consign-mongo       False      0 False False other      other        -                 n/a (boost could not fire)
+RE2-TT_ts-travel-service_loss_1        loss     network  ts-consign-service     True      32 True  True other      other        -                 no top1-family effect (order changed below top1)
+RE2-TT_ts-travel-service_loss_2        loss     network  ts-admin-travel-service True    1346 True  False other      other        -                 no change
+RE2-TT_ts-travel-service_loss_3        loss     network  ts-contacts-mongo      False      0 False False other      other        -                 n/a (boost could not fire)
+RE2-TT_ts-travel-service_mem_1         mem      memory   ts-admin-user-service  False      0 False False latency    latency      -                 n/a (boost could not fire)
+RE2-TT_ts-travel-service_mem_2         mem      memory   ts-admin-basic-info-service True     507 True  True other      other        ev_cpu_rankrecip  no top1-family effect (order changed below top1)
+RE2-TT_ts-travel-service_mem_3         mem      memory   ts-preserve-other-service True    1332 True  True memory     memory       ev_cpu_rankrecip,ev_socket_rankrecip,ev_latency_rankrecip,ev_other_rankrecip,ev_disk_topk_count,ev_latency_topk_count no top1-family effect (order changed below top1)
+RE2-TT_ts-travel-service_socket_1      socket   socket   ts-admin-route-service False      0 False False other      other        -                 n/a (boost could not fire)
+RE2-TT_ts-travel-service_socket_2      socket   socket   ts-config-mongo        False      0 False False latency    latency      -                 n/a (boost could not fire)
+RE2-TT_ts-travel-service_socket_3      socket   socket   ts-admin-route-service False      0 False False latency    latency      -                 n/a (boost could not fire)
+================================================================================================
+STEP 3 -- RATES (correct denominator: cases where the boost could structurally fire)
+================================================================================================
+RE2-TT total cases: n=90
+cases where the boost could structurally fire (alert service in topology AND >=1 item within 2 hops): n=27
+  raw count of changed rankings among those:  19 / 27
+  RATE (correct denominator):                 0.7037
+
+  for contrast, the naive (WRONG) denominator -- all RE2-TT cases regardless of eligibility: 19 / 90 = 0.2111
+  (naive denominator includes 63 structurally-ineligible cases where the
+   boost could not have changed anything -- reporting the rate against it would understate the
+   true effect size on cases where the mechanism was actually live.)
+
+cases where the boost could NOT fire, so no change is architecturally possible: n=63  (all show order_changed=False, verified below)
+  verified: no ineligible case shows a ranking change (assertion passed)
+================================================================================================
+STEP 4 -- DIRECTIONAL BREAKDOWN (among cases where the boost could fire)
+================================================================================================
+   19  no top1-family effect (order changed below top1)
+    8  no change
+================================================================================================
+STEP 5 -- DOES THIS REACH THE A7 TRIAGE MODEL'S A8 FEATURES? (not just pack_top1_family/ev_top1_*)
+================================================================================================
+A7's PACK_FEATURE_NAMES (pre/agents/training/featurize.py) is 29 features, of which only
+7 are ev_top1_<family> (one-hot on the #1 item's family). The other 22 --
+ev_<family>_maxz (7), ev_<family>_rankrecip (7), ev_<family>_topk_count (7), ev_item_count (1) --
+are not top-1-only: maxz is rank-independent (max |z| in that family, any position);
+rankrecip = 1/best_rank of that family's earliest KPI item; topk_count = count of that
+family's KPI items ranked <=10. A reorder that leaves top1 unchanged can still move a family's
+best_rank across the rank<=10 boundary, or across another family's best_rank, changing both.
+
+cases where order_changed=True (n=19):
+  order changed AND >=1 A8 model-input feature actually differs:  16
+  order changed but ALL 29 A8 features are bit-identical:         3
+
+of the 16 case(s) where an A8 feature changed, which features and how often:
+   11  ev_socket_rankrecip
+    8  ev_cpu_rankrecip
+    5  ev_latency_topk_count
+    4  ev_disk_rankrecip
+    4  ev_cpu_topk_count
+    4  ev_other_rankrecip
+    3  ev_memory_rankrecip
+    2  ev_latency_rankrecip
+    2  ev_socket_topk_count
+    1  ev_top1_cpu
+    1  ev_top1_latency
+    1  ev_disk_topk_count
+
+CONCLUSION: the 'no leak' claim from the top1-only view does NOT hold as stated -- the boost
+does reach the triage model's actual A8 input vector in the case(s) above, via rankrecip/
+topk_count, not just via ev_top1_*. The finding needs the qualification above, not the clean
+'cannot leak at all' framing.
+================================================================================================
+DONE
+================================================================================================
