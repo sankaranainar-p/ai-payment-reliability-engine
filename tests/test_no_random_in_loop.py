@@ -23,7 +23,8 @@ from __future__ import annotations
 import ast
 from pathlib import Path
 
-PACKAGES = ("pre/verify", "pre/signals")
+REQUIRED_PATHS = ("pre/signals", "pre/verification.py", "pre/monitor.py")
+OPTIONAL_PACKAGES = ("pre/verify",)
 
 
 def _imports_random(path: Path) -> bool:
@@ -43,15 +44,24 @@ def test_no_random_import_under_verify_and_signals() -> None:
     checked = []
     offenders = []
 
-    for package in PACKAGES:
-        package_dir = repo_root / package
-        assert package_dir.is_dir(), f"expected package directory {package_dir} to exist"
-        for py_file in sorted(package_dir.rglob("*.py")):
+    for rel_path in REQUIRED_PATHS:
+        target = repo_root / rel_path
+        assert target.exists(), f"expected path {target} to exist"
+        py_files = sorted(target.rglob("*.py")) if target.is_dir() else [target]
+        for py_file in py_files:
             checked.append(py_file)
             if _imports_random(py_file):
                 offenders.append(py_file)
 
-    assert checked, "expected to find at least one .py file under pre/verify and pre/signals"
+    for package in OPTIONAL_PACKAGES:
+        package_dir = repo_root / package
+        if package_dir.is_dir():
+            for py_file in sorted(package_dir.rglob("*.py")):
+                checked.append(py_file)
+                if _imports_random(py_file):
+                    offenders.append(py_file)
+
+    assert checked, "expected to find at least one .py file under verification/signals paths"
     assert not offenders, (
         f"random module imported in files that must not use it for "
         f"resolution/breach logic: {[str(f) for f in offenders]}"
