@@ -84,8 +84,6 @@ Both `pre/classifier/llm.py` and `pre/rca.py` select providers in order:
    pip install -r requirements.txt
    ```
 
-   > **Note:** `pre/main.py` also uses FastAPI, `python-dotenv`, and `aiosqlite` at runtime; ensure they are installed if running the API server directly.
-
 2. Copy [`.env.example`](.env.example) to `.env` and configure credentials:
 
    ```bash
