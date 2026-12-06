@@ -145,7 +145,7 @@ git_commit: d65b58f0
 #   "breach" test is weak enough that co-breaching count equals total-
 #   services-in-case almost always) -- scale mismatch fixed, but this one
 #   feature's within-TT informativeness stays low. Both this and the pre-fix
-#   entry above are kept in the trail per instruction; do not delete either.
+#   entry above are kept in the audit trail for provenance; do not delete either.
 # - nested_cv_threshold.py / _output.txt: the original run (session 73cfbaa5,
 #   script now lost from /private/tmp but its execution independently
 #   verified via the Claude Code session transcript at

@@ -2,8 +2,8 @@
 """Task 1.3 corrected re-run — LOSO with the 3 raw-count features normalized.
 
 Companion to bench/loso_task1.3.py (kept unmodified — that file is the
-pre-fix, provisional run; this file is the corrected re-run, per instruction
-to keep both in the trail). Same two folds (RE1-OB <-> RE2-TT, RE1-SS
+pre-fix, provisional run; this file is the corrected re-run after the fix
+(keeping both in the trail). Same two folds (RE1-OB <-> RE2-TT, RE1-SS
 excluded per Task 1.3a), same model (StandardScaler + LogisticRegression +
 IsotonicRegression via tools/train_triage_model.fit_calibrate, no new model
 design) — the only change is how 3 of the 46 features are computed:
@@ -19,7 +19,7 @@ design) — the only change is how 3 of the 46 features are computed:
     units/magnitude problem (OB's raw range spans -69905 to +4,090,470,
     genuinely heavy-tailed, not a near-zero-variance-in-one-system issue),
     so log compression is the right tool here.
-  - ev_item_count -> log1p(x). Included for completeness per instruction,
+  - ev_item_count -> log1p(x). Included for completeness,
     but flagged going in: this feature's problem is that RE2-TT's evidence
     pack saturates its hard 40-item cap on nearly every case (near-zero
     within-system variance at the cap), which no monotonic transform can
