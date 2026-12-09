@@ -32,6 +32,7 @@ from pathlib import Path
 from typing import Any, Awaitable, Callable
 
 import pre.agent_log as agent_log
+from pre.telemetry.metrics_client import get_metrics_client
 
 # Path to the config file — relative to repo root
 _CONFIG_PATH = Path(__file__).parent.parent / "monitor-config.json"
@@ -52,36 +53,34 @@ def _load_config() -> dict[str, Any]:
         return json.load(fh)
 
 
-def _probabilistic_breach(check: dict[str, Any]) -> bool:
-    """Probabilistic breach detection used when a check has no real
-    simulated_value signal, for local dev without a live metric source.
+def _check_live_metric(check: dict[str, Any]) -> bool:
+    """Query the configured MetricsClient for a live breach reading.
 
-    TODO(pre.telemetry.metrics_client): replace this stub with a real
-    metric fetch against the check's configured source (e.g. Prometheus
-    query for the service+metric named in data/taxonomy.yaml `sli_map`)
-    and compare the live value against `threshold`.
+    When PROM_URL is not configured, UnconfiguredMetricsClient returns
+    breached=False cleanly without raising or fabricating breaches.
     """
-    raise NotImplementedError(
-        "Probabilistic breach detection is a stub. Implement "
-        "pre.telemetry.metrics_client to fetch the real metric for this "
-        "check and compare it against `threshold`, then call it from here."
-    )
+    reading = get_metrics_client().check_breach(check)
+    return reading.verified and reading.breached
+
+
+def _probabilistic_breach(check: dict[str, Any]) -> bool:
+    """Backwards-compatible alias delegating to deterministic live metric polling."""
+    return _check_live_metric(check)
 
 
 async def _poll_check(check: dict[str, Any], callback: IncidentCallback) -> None:
     """Evaluate a single check and invoke *callback* if the threshold is breached.
 
     Explicit config-driven breach (simulated_value >= threshold) is checked
-    first and always works. Only when that doesn't fire do we fall back to
-    probabilistic detection, which is currently a stub (see
-    _probabilistic_breach) pending a real metrics client.
+    first. Otherwise, delegates to the configured MetricsClient (Prometheus
+    when PROM_URL is set, or safe no-op when unconfigured).
     """
     threshold = float(check.get("threshold", 1.0))
     simulated_value = float(check.get("simulated_value", 0.0))
 
     breached = simulated_value >= threshold
     if not breached:
-        breached = _probabilistic_breach(check)
+        breached = _check_live_metric(check)
 
     if breached:
         alert = {

@@ -19,6 +19,7 @@ from __future__ import annotations
 import hashlib
 import json
 import platform
+import subprocess
 import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -61,9 +62,23 @@ def get_hardware_info() -> dict:
 
 
 def get_git_info() -> tuple[str, str]:
-    """Get current git commit and branch (placeholder)."""
-    # In production, would call git rev-parse
-    return "unknown_commit", "unknown_branch"
+    """Get current git commit hash and branch via git rev-parse."""
+    try:
+        commit = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"],
+            stderr=subprocess.DEVNULL,
+            text=True,
+            timeout=5,
+        ).strip()
+        branch = subprocess.check_output(
+            ["git", "rev-parse", "--abbrev-ref", "HEAD"],
+            stderr=subprocess.DEVNULL,
+            text=True,
+            timeout=5,
+        ).strip()
+        return commit or "unknown_commit", branch or "unknown_branch"
+    except Exception:
+        return "unknown_commit", "unknown_branch"
 
 
 class ManifestWriter:

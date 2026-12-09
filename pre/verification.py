@@ -1,8 +1,12 @@
 """
 pre/verification.py — Post-remediation incident verification.
 
-Waits VERIFY_WAIT_SECONDS (env, default 10) then re-polls metrics to
-determine whether the incident has resolved.
+Waits VERIFY_WAIT_SECONDS (env, default 10) then re-polls live metrics via
+pre.telemetry.metrics_client (or A13's pre.verify.kpi_verifier when
+A13_VERIFY_SLI is set) to determine whether the incident has resolved.
+
+When no live metrics backend is configured, returns status="unverified"
+explicitly rather than fabricating "resolved" or crashing with HTTP 500.
 """
 
 from __future__ import annotations
@@ -11,33 +15,37 @@ import asyncio
 import os
 from typing import Any
 
+from pre.telemetry.metrics_client import get_metrics_client
+
 
 def _wait_seconds() -> float:
     return float(os.getenv("VERIFY_WAIT_SECONDS", "10"))
 
 
-def _check_resolution(category: str, severity: str, alert_text: str) -> bool:
+def _check_resolution(category: str, severity: str, alert_text: str) -> tuple[str, str]:
     """Re-poll the real SLI to determine whether the incident has resolved.
 
-    Live-testbed path (A13): set A13_VERIFY_SLI to a payment_sli name (see
-    data/taxonomy.yaml) and PROM_URL to a reachable Prometheus; resolution is
-    then decided by pre.verify.kpi_verifier.wait_for_recovery — the SLI must
-    hold inside its objective for the sustained interval (PROTOCOL.md).
-
-    Without A13_VERIFY_SLI there is no real metric source wired, so this stays
-    a stub rather than guessing.
+    Returns (status, details) where status is one of:
+      - "resolved"   — live SLI confirmed back within objective
+      - "unresolved" — live SLI still breaching objective
+      - "unverified" — no live metrics backend configured or query returned no data
     """
     sli = os.getenv("A13_VERIFY_SLI")
     if sli:
         from pre.verify.kpi_verifier import wait_for_recovery
 
-        return wait_for_recovery(sli).recovered
+        recovered = wait_for_recovery(sli).recovered
+        if recovered:
+            return "resolved", f"SLI '{sli}' recovered within objective for {category}."
+        return "unresolved", f"SLI '{sli}' still breaching after remediation for {category}."
 
-    raise NotImplementedError(
-        "Resolution check is a stub. Set A13_VERIFY_SLI (+ PROM_URL) to verify "
-        "against the live testbed via pre.verify.kpi_verifier, or implement a "
-        "metric re-poll against the SLI mapped in data/taxonomy.yaml sli_map."
-    )
+    client = get_metrics_client()
+    reading = client.check_recovery(category=category, severity=severity, alert_text=alert_text)
+    if not reading.verified:
+        return "unverified", reading.detail
+    if not reading.breached:
+        return "resolved", f"Metrics returned to normal after remediation for {category}. ({reading.detail})"
+    return "unresolved", f"Metrics still anomalous after remediation for {category}. ({reading.detail})"
 
 
 async def verify(
@@ -49,29 +57,23 @@ async def verify(
     """Wait, then re-poll metrics for the given incident.
 
     Returns a dict with keys:
-        status          "resolved" | "unresolved"
+        status          "resolved" | "unresolved" | "unverified"
         category        echoed back
         severity        echoed back
         wait_seconds    how long we waited
-        simulated       always True — replace body with real metric fetch
+        simulated       False (no random/simulated outcomes)
         details         human-readable outcome description
     """
     wait = _wait_seconds()
     await asyncio.sleep(wait)
 
-    resolved = _check_resolution(category, severity, alert_text)
-    status = "resolved" if resolved else "unresolved"
-
-    details_map = {
-        True:  f"Metrics returned to normal after remediation for {category}.",
-        False: f"Metrics still anomalous after remediation for {category}. Manual review required.",
-    }
+    status, details = _check_resolution(category, severity, alert_text)
 
     return {
         "status": status,
         "category": category,
         "severity": severity,
         "wait_seconds": wait,
-        "simulated": True,
-        "details": details_map[resolved],
+        "simulated": False,
+        "details": details,
     }

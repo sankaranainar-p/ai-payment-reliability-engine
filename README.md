@@ -109,7 +109,7 @@ Both `pre/classifier/llm.py` and `pre/rca.py` select providers in order:
    - `GET /agent-log` & `GET /agent-log/stream` — Recent events and SSE stream *(requires `API_KEY`)*
    - `GET /stats` — Aggregate incident statistics *(requires `API_KEY`)*
 
-   > **Known limitation:** `pre/verification.py` and `pre/monitor.py` currently raise `NotImplementedError` rather than simulating outcomes. Background seeding/monitoring catches and logs these errors; `POST /trigger` surfaces HTTP 500 at the verification step. See [DESIGN.md](DESIGN.md) for details.
+   > **Live verification:** When `PROM_URL` (or `A13_VERIFY_SLI`) is set, `pre/verification.py` and `pre/monitor.py` poll live Prometheus SLIs via `pre/telemetry/metrics_client.py`. Without `PROM_URL`, `POST /trigger` completes cleanly with `verification.status = "unverified"` (`simulated = false`) rather than fabricating `"resolved"`.
 
 ### Frontend Setup (Optional)
 

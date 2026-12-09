@@ -23,7 +23,7 @@ from __future__ import annotations
 import ast
 from pathlib import Path
 
-REQUIRED_PATHS = ("pre/signals", "pre/verification.py", "pre/monitor.py")
+REQUIRED_PATHS = ("pre/signals", "pre/telemetry", "pre/verification.py", "pre/monitor.py")
 OPTIONAL_PACKAGES = ("pre/verify",)
 
 
