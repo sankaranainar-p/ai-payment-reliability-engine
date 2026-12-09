@@ -1,5 +1,9 @@
 # AI Payment Reliability Engine
 
+[![CI](https://github.com/sankaranainar-p/ai-payment-reliability-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/sankaranainar-p/ai-payment-reliability-engine/actions/workflows/ci.yml)
+[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](pyproject.toml)
+
 Real-time payment incident classification, root cause analysis (RCA), automated remediation, and reproducible evaluation harness. Combines a deterministic scikit-learn ML classifier with optional LLM enrichment (Groq in cloud deployments, Ollama locally) and a benchmark suite built around [RCAEval](https://zenodo.org/records/14590730) and OpenRCA telemetry.
 
 ## Purpose
@@ -42,7 +46,7 @@ Alert ingested (POST /trigger or background monitor)
          ▼
 ┌─────────────────┐
 │   Remediation   │  Category-specific handler + Slack/PagerDuty dispatch
-│  & Verification │  (verify layer currently stubbed; see DESIGN.md)
+│  & Verification │  Prometheus SLI check via pre/telemetry/metrics_client
 └────────┬────────┘
          │
          ▼
@@ -59,29 +63,44 @@ Both `pre/classifier/llm.py` and `pre/rca.py` select providers in order:
 
 ### Repository Layout
 
-- `pre/` — FastAPI application (`pre/main.py`, `pre/api/routes.py`), 5-layer agent loop (`pre/agent_loop.py`), ML/LLM classifiers (`pre/classifier/`), RCA & triage agents (`pre/agents/`), signal adapters (`pre/signals/`), causal graph & evidence ranking (`pre/graph/`), policy verifier (`pre/policy/`), audit ledger (`pre/audit/`), and remediation dispatcher (`pre/remediation/`).
-- `bench/` — YAML-driven benchmark harness (`bench/run_benchmark.py`), metrics (`bench/metrics.py`), baselines B1–B5 (`bench/baselines/`), faithfulness evaluation (`bench/faithfulness.py`, `bench/run_faithfulness_study.py`), and ablation/CV scripts.
+- `pre/` — Two clearly separated tracks sharing `data/taxonomy.yaml`: live service (`pre/main.py`, `pre/api/`, `pre/auth.py`, `pre/agent_loop.py`, `pre/classifier/`, `pre/rca.py`, `pre/telemetry/`, `pre/remediation/`) and research/evaluation core (`pre/agents/`, `pre/signals/`, `pre/graph/`, `pre/policy/`, `pre/audit/`, `pre/llm/`).
+- `bench/` — YAML-driven benchmark harness (`bench/run_benchmark.py`), metrics (`bench/metrics.py`), baselines B1–B5 (`bench/baselines/`), two-stage faithfulness checker (`bench/faithfulness.py`), and frozen paper experiment scripts (`bench/experiments/`).
 - `data/` — Shared fault taxonomy (`data/taxonomy.yaml`), alert synthesis rules (`data/alert_rules.yaml`), and dataset downloaders (`data/scripts/`).
 - `models/` — Persisted ML classifier artifact (`models/ml_classifier_v1.joblib`).
 - `tools/` & `scripts/` — Triage training/calibration utilities and parity/delay report generators.
 - `frontend/` — React + Vite dashboard.
 - `tests/` — Unit, contract, fixture, and determinism tests.
 
-## How to Run
+## Quickstart
 
-### Prerequisites
+### Option 1 — Offline Smoke Benchmark & Verification (30s, no API keys)
+
+Run the full quality gate and offline benchmark harness against the committed trimmed fixtures:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[bench,dev]"
+make check        # lint, typecheck, verify-manifest, pytest, smoke-bench
+```
+
+Or run individual targets (`make lint`, `make typecheck`, `make verify-manifest`, `make test`, `make smoke-bench`, `make frontend`).
+
+### Option 2 — Live Incident API & Dashboard
+
+#### Prerequisites
 
 - Python `3.11.16` (see [`.python-version`](.python-version))
-- Node.js 18+ (only if running the frontend)
+- Node.js 20+ (only if running the frontend)
 
-### Backend Setup
+#### Backend Setup
 
-1. Create a virtual environment and install pinned dependencies from [`requirements.txt`](requirements.txt):
+1. Install lightweight API dependencies ([`requirements-api.txt`](requirements-api.txt)) or the full reproducibility environment ([`requirements.txt`](requirements.txt)):
 
    ```bash
    python3 -m venv .venv
    source .venv/bin/activate
-   pip install -r requirements.txt
+   pip install -r requirements-api.txt
    ```
 
 2. Copy [`.env.example`](.env.example) to `.env` and configure credentials:
@@ -133,16 +152,31 @@ Key test groups:
 - **Adapter & contract tests**: `tests/contract/test_adapter_contract.py`, `tests/test_rcaeval_adapter.py`, `tests/test_openrca_adapter.py` run against trimmed fixtures in `tests/fixtures/`.
 - **RCAEval parity gate**: `tests/test_b2_rcaeval_parity.py` requires a separate Python 3.12 venv with `RCAEval` and the full RE2-TT dataset and is skipped by default (see [CONVERSION.md](CONVERSION.md)).
 
+## Committed Study Artefacts
+
+All 22 integrity-tracked artefacts are hashed in [`manifest.sha256`](manifest.sha256) and verified in CI via `python scripts/verify_manifest.py`:
+
+| Study / Artefact | Location |
+|---|---|
+| B2 RCAEval BARO parity report | [`docs/b2_rcaeval_parity_report.md`](docs/b2_rcaeval_parity_report.md), [`.csv`](docs/b2_rcaeval_parity_report.csv) |
+| A7 multi-system triage training report | [`docs/a7_multisystem_training_report.md`](docs/a7_multisystem_training_report.md), [precision-vs-tau CSV](docs/a7_multisystem_precision_vs_tau.csv) |
+| A9 RE1-OB canonical faithfulness study | [`docs/faithfulness/`](docs/faithfulness/) |
+| Task 1.4 RE2-TT faithfulness expansion | [`docs/faithfulness_task1.4/`](docs/faithfulness_task1.4/) |
+| Task 1.2 nested-CV & Task 1.3 LOSO / ablation scripts | [`bench/experiments/`](bench/experiments/) |
+
 ## Deployment
 
 Production deployment is configured for [Render](https://render.com) in [`render.yaml`](render.yaml):
 
-- **Build command**: `pip install -r requirements.txt`
+- **Build command**: `pip install -r requirements-api.txt`
 - **Start command**: `uvicorn pre.main:app --host 0.0.0.0 --port $PORT`
 - **Environment variables**:
   - `GROQ_MODEL`: `llama3-8b-8192` (set in `render.yaml`)
   - `GROQ_API_KEY`: set manually in the Render dashboard (`sync: false`)
   - `API_KEY`: set manually in the Render dashboard (`sync: false`)
+  - `AUTH_REQUIRED`: set `true` in production to fail closed if `API_KEY` is missing
+  - `CORS_ORIGINS`: comma-separated allowed origins (defaults to local Vite dev server)
+  - `PROM_URL`: optional Prometheus URL for live SLI verification and monitor polling
 
 ## Documentation
 
