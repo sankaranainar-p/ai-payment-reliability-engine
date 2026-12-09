@@ -55,13 +55,18 @@ export default function Dashboard() {
       setStats(statsRes.data)
       setIncidents(incRes.data)
       setLastRefresh(new Date())
-    } catch (_) {}
+    } catch {
+      // Ignore transient polling failures
+    }
   }, [])
 
   useEffect(() => {
-    fetchData()
+    const initial = setTimeout(fetchData, 0)
     const id = setInterval(fetchData, 5_000)
-    return () => clearInterval(id)
+    return () => {
+      clearTimeout(initial)
+      clearInterval(id)
+    }
   }, [fetchData])
 
   const catData = stats?.by_category

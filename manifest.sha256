@@ -44,32 +44,32 @@ sha256: 6dfe83c7f1c1d48496b445de76af569272fe6ece3bb29192fff46fcc09b2606d
 size_bytes: 58070
 git_commit: d3ab6a5e
 
-path: bench/nested_cv_threshold.py
+path: bench/experiments/nested_cv_threshold.py
 sha256: d9dde3c66099e1b5228dac5d16145b30121a2e37bbf3f9ac2f5b30df27fdc0a6
 size_bytes: 13166
 git_commit: b85ada7f
 
-path: bench/nested_cv_threshold_output.txt
+path: bench/experiments/nested_cv_threshold_output.txt
 sha256: bd1dbb27ab1918d825d112b044bd32d66d765635045e21f57633e70b7648e887
 size_bytes: 5987
 git_commit: b85ada7f
 
-path: bench/loso_task1.3.py
+path: bench/experiments/loso_task1.3.py
 sha256: 2abf83a97683bdbd077f18cd56f9a43d38306227f4e2eb027815dfc11bc6624f
 size_bytes: 13161
 git_commit: 3f5fbb6b
 
-path: bench/loso_task1.3_output.txt
+path: bench/experiments/loso_task1.3_output.txt
 sha256: e9e0ef8cf0c9d960faa7edf2878555caddb246e59d92e2bb93317037c80336f1
 size_bytes: 13219
 git_commit: 3f5fbb6b
 
-path: bench/loso_task1.3_normalized.py
+path: bench/experiments/loso_task1.3_normalized.py
 sha256: 1737ef7f5ba5b6b81cb2c1e3d244000c53c2f3b8e66c67c5efbd0dc8e9608c42
 size_bytes: 9928
 git_commit: 7af9555
 
-path: bench/loso_task1.3_normalized_output.txt
+path: bench/experiments/loso_task1.3_normalized_output.txt
 sha256: 85cfb0c343c471cf3f693ea717b99d87734fa3fb5b414bc6b6b42f90c7b84d8a
 size_bytes: 5337
 git_commit: c712fab6
@@ -104,12 +104,12 @@ sha256: 6772f98d9da3ce33b4b8f885204503415f7271dc8caf0492dd8f34a3629c97dc
 size_bytes: 91872
 git_commit: 37f65c3a
 
-path: bench/ablation_task1.3_tier1_2_graph_boost.py
+path: bench/experiments/ablation_task1.3_tier1_2_graph_boost.py
 sha256: b69099863cf575fa1d0bc5f548405e522fc01a2788f83b1fc7e75c120bee529c
 size_bytes: 14674
 git_commit: d65b58f0
 
-path: bench/ablation_task1.3_tier1_2_graph_boost_output.txt
+path: bench/experiments/ablation_task1.3_tier1_2_graph_boost_output.txt
 sha256: 61e85dba7aee35e4567c7c840fcafa5817945b35e2b8218b073eb9f814a02db5
 size_bytes: 21805
 git_commit: d65b58f0

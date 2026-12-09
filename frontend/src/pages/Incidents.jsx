@@ -170,13 +170,18 @@ export default function Incidents() {
     try {
       const res = await axios.get(`${API}/incidents?limit=200`, { headers: AUTH })
       setIncidents(res.data.reverse())
-    } catch (_) {}
+    } catch {
+      // Ignore transient polling failures
+    }
   }, [])
 
   useEffect(() => {
-    fetchIncidents()
+    const initial = setTimeout(fetchIncidents, 0)
     const id = setInterval(fetchIncidents, 5_000)
-    return () => clearInterval(id)
+    return () => {
+      clearTimeout(initial)
+      clearInterval(id)
+    }
   }, [fetchIncidents])
 
   const categories = [...new Set(incidents.map((i) => i.classification?.category).filter(Boolean))]

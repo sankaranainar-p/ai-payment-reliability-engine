@@ -84,7 +84,9 @@ export default function AgentLog() {
           const next = [...prev, entry]
           return next.length > 500 ? next.slice(next.length - 500) : next
         })
-      } catch (_) {}
+      } catch {
+        // Ignore malformed SSE frames
+      }
     }
 
     return () => es.close()

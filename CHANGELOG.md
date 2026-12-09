@@ -6,7 +6,7 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 
 ### Added
 - `README.md`, `LICENSE`, `SECURITY.md`, `CONTRIBUTING.md`, `CITATION.cff`, `CHANGELOG.md`, `.mailmap`, and GitHub Actions `pytest` CI workflow (`.github/workflows/ci.yml`).
-- Task 1.2 nested-CV threshold selection (`bench/nested_cv_threshold.py`), Task 1.3 LOSO triage ablations (`bench/loso_task1.3*.py`, `bench/ablation_task1.3_tier1_2_graph_boost.py`), and Task 1.4 RE2-TT faithfulness expansion study (`docs/faithfulness_task1.4/`), tracked in `manifest.sha256`.
+- Task 1.2 nested-CV threshold selection (`bench/experiments/nested_cv_threshold.py`), Task 1.3 LOSO triage ablations (`bench/experiments/loso_task1.3*.py`, `bench/experiments/ablation_task1.3_tier1_2_graph_boost.py`), and Task 1.4 RE2-TT faithfulness expansion study (`docs/faithfulness_task1.4/`), tracked in `manifest.sha256`.
 - Per-call cost and latency logging across chat judge, NLI judge, and triage inference, plus 3x-budget retry on empty truncated reasoning-model replies in `pre/agents/rca.py`.
 
 ### Changed

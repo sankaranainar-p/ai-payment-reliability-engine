@@ -1,5 +1,11 @@
 """
-pre/agents/rca.py — RCA agent producing structured RCAResult with validated claims.
+pre/agents/rca.py — Research-core RCA agent producing structured RCAResult with validated claims.
+
+Architecture boundary:
+  - This module is part of the offline/research evaluation pipeline (`pre/agents/`,
+    `bench/faithfulness.py`) where every claim must cite concrete `EvidencePack` IDs
+    and survive two-stage faithfulness auditing.
+  - For the live FastAPI service's alert-to-RCA fallback chain, see `pre/rca.py`.
 
 Every claim is grounded in evidence IDs that were actually shown to the model,
 and a claim whose text names a service none of its cited evidence belongs to is
