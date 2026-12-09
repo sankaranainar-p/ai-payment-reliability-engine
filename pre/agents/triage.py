@@ -183,14 +183,36 @@ class TriageModel:
         )
 
     def _ml_predict(self, case: FailureCase, alert: Alert) -> tuple[float, str]:
-        """ML-only prediction using TF-IDF + KPI features."""
+        """ML-only prediction using KPI features (and optional isotonic calibrator)."""
         if not self.ml_model or not self.scaler:
-            return (0.5, "unknown")
+            return (0.0, "unknown")
 
-        # This would normally combine TF-IDF features with KPI features
-        # For now, return a placeholder that would be replaced with
-        # actual feature extraction in a full implementation
-        return (0.5, "unknown")
+        sli_vec = KPIFeatures.sli_embedding(alert.payment_sli)
+        features = np.array(
+            [
+                [
+                    KPIFeatures.breach_magnitude(alert, case),
+                    float(KPIFeatures.co_breaching_services(alert, case)),
+                    KPIFeatures.slope_60s(case, alert.metric_key),
+                    *sli_vec,
+                ]
+            ],
+            dtype=np.float64,
+        )
+        expected_n = getattr(self.scaler, "n_features_in_", features.shape[1])
+        if features.shape[1] != expected_n:
+            return (0.0, "unknown")
+
+        x_scaled = self.scaler.transform(features)
+        probs = self.ml_model.predict_proba(x_scaled)[0]
+        best_idx = int(np.argmax(probs))
+        raw_prob = float(probs[best_idx])
+        pred_class = str(self.ml_model.classes_[best_idx])
+
+        if self.isotonic is not None:
+            calibrated = float(np.clip(self.isotonic.predict([raw_prob])[0], 0.0, 1.0))
+            return (calibrated, pred_class)
+        return (raw_prob, pred_class)
 
     def _get_llm_posterior(self, llm_class: str) -> float:
         """Get reliability-weighted posterior for LLM prediction."""
