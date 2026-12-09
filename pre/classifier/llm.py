@@ -28,7 +28,6 @@ import httpx
 
 from pre.classifier.taxonomy import UNKNOWN_CATEGORY, all_categories
 
-
 # ---------------------------------------------------------------------------
 # Provider config
 # ---------------------------------------------------------------------------
@@ -211,7 +210,7 @@ def _call_llm(url: str, headers: dict, model: str, alert_text: str, source: str)
     content = content.strip()
     if content.startswith("```"):
         lines = content.splitlines()
-        content = "\n".join(l for l in lines[1:] if l.strip() not in ("```", "```json")).strip()
+        content = "\n".join(line for line in lines[1:] if line.strip() not in ("```", "```json")).strip()
 
     try:
         parsed = json.loads(content)

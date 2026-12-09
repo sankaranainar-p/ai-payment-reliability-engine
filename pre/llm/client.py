@@ -256,7 +256,7 @@ class LLMClient:
                 tokens_in=tokens_in,
             )
         except Exception as e:
-            raise RuntimeError(f"Ollama call failed: {e}")
+            raise RuntimeError(f"Ollama call failed: {e}") from e
 
     def _call_vllm(
         self,
@@ -306,4 +306,4 @@ class LLMClient:
                 tokens_in=tokens_in,
             )
         except Exception as e:
-            raise RuntimeError(f"vLLM call failed: {e}")
+            raise RuntimeError(f"vLLM call failed: {e}") from e

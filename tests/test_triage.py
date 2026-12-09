@@ -7,10 +7,10 @@ and metrics computation.
 
 import pytest
 
+from bench.metrics import coverage_at_tau, precision_at_tau
 from pre.agents.triage import KPIFeatures, TriageModel, TriageResult
 from pre.signals.alert_synth import Alert
 from pre.signals.types import FailureCase, MetricSeries
-from bench.metrics import coverage_at_tau, precision_at_tau
 
 
 def test_triage_result_creation():

@@ -27,7 +27,7 @@ import networkx as nx
 import pytest
 
 from pre.signals.openrca import OpenRCABankAdapter, evidence_window
-from pre.signals.types import FailureCase, GroundTruth, LogEvent, MetricSeries, Span
+from pre.signals.types import FailureCase, GroundTruth, LogEvent, Span
 
 FIXTURE_ROOT = Path(__file__).parent / "fixtures" / "openrca_bank"
 
@@ -52,7 +52,7 @@ def test_ground_truth_matches_record_csv_verbatim():
         ("Redis02", "high memory usage", "memory", 1614852540),
         ("Tomcat02", "network latency", "delay", 1614856920),
     ]
-    for (fc, gt), (component, reason, fault_type, ts) in zip(cases, expected):
+    for (_fc, gt), (component, reason, fault_type, ts) in zip(cases, expected):
         assert gt.root_cause_service == component
         assert gt.raw_fault_type == reason
         assert gt.fault_type == fault_type

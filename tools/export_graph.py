@@ -14,9 +14,6 @@ Example:
 """
 
 import sys
-from pathlib import Path
-
-from pre.graph.builder import to_graphviz
 
 
 def main():

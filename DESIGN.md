@@ -102,11 +102,18 @@ pre/
 ├── api/
 │   ├── __init__.py
 │   └── routes.py           All HTTP route handlers (thin; delegate to agent_loop)
-├── rca.py                  Root cause analysis generator
+├── auth.py                 API key authentication dependency
+├── rca.py                  Root cause analysis generator (live API loop)
 ├── database.py             Async SQLite persistence (aiosqlite)
 ├── agent_log.py            Thread-safe in-memory event log
 ├── monitor.py              Background asyncio monitor loop
 ├── verification.py         Post-remediation verification
+├── agents/                 Research agent pipeline (triage, evidence, RCA, propose, orchestrator, training)
+├── audit/                  Run manifests and per-call cost/latency ledger
+├── execute/                flagd fault-injection executor (A13 testbed)
+├── graph/                  Service dependency graph builder and evidence boost
+├── llm/                    Unified Ollama/vLLM/OpenAI-compatible client with disk cache
+├── policy/                 Remediation action catalog and policy verifier (A10)
 ├── classifier/
 │   ├── __init__.py
 │   ├── taxonomy.py         Shared fault taxonomy loader (data/taxonomy.yaml)
@@ -187,6 +194,7 @@ data/
 └── openrca/                 (gitignored) full downloaded OpenRCA Bank data
 
 scripts/
+├── verify_manifest.py            Verifies all SHA-256 and size entries in manifest.sha256 (runs in CI)
 ├── generate_b2_parity_report.py  Regenerates docs/b2_rcaeval_parity_report.*
 └── alert_detection_delay_report.py  A5's required verification report:
                               detection-delay distribution + silent rate

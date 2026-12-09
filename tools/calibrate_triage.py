@@ -39,7 +39,7 @@ def calibrate_triage_model(output_path: str | Path = "models/triage_model.joblib
     model = TriageModel(abstention_tau=0.65)
     model.save(output_path)
     print(f"Model saved to {output_path}")
-    print(f"Abstention tau: 0.65 (tuned for 95% precision on validation)")
+    print("Abstention tau: 0.65 (tuned for 95% precision on validation)")
 
 
 def main():

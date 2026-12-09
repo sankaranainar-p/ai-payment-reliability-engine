@@ -14,14 +14,12 @@ from __future__ import annotations
 
 import json
 import re
-from dataclasses import dataclass
 from typing import Optional
 
 from pydantic import BaseModel, Field, ValidationError, field_validator
 
 from pre.agents.evidence import EvidencePack
 from pre.llm.client import LLMClient
-
 
 # ---------------------------------------------------------------------------
 # Pydantic schemas

@@ -25,9 +25,9 @@ import sys
 import time
 
 import httpx
+from pre.execute._kubectl import get_json, run
 
 from pre.execute import ExecutionResult, ExecutorError, _now
-from pre.execute._kubectl import get_json, run
 from pre.policy.action_catalog import Action, ActionType
 
 CONFIGMAP = os.getenv("FLAGD_CONFIGMAP", "flagd-config")

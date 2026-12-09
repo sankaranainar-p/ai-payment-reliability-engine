@@ -2,7 +2,7 @@ services:
   - type: web
     name: ai-payment-reliability-engine
     env: python
-    buildCommand: pip install -r requirements.txt
+    buildCommand: pip install -r requirements-api.txt
     startCommand: uvicorn pre.main:app --host 0.0.0.0 --port $PORT
     envVars:
       - key: GROQ_API_KEY

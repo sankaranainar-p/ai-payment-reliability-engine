@@ -110,7 +110,7 @@ def sample_for_rating(
 
     print(f"Wrote {sample_size} cases to {output_path}")
     print("Human ratings scale: 0=not faithful, 1=partially faithful, 2=fully faithful")
-    print(f"Remember to fill in rater_id (e.g., 'rater_1', 'rater_2') for agreement analysis")
+    print("Remember to fill in rater_id (e.g., 'rater_1', 'rater_2') for agreement analysis")
 
 
 def main():

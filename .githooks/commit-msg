@@ -1,0 +1,11 @@
+#!/bin/sh
+# Reject AI attribution or session trailers in commit messages.
+# Enable once per clone: git config core.hooksPath .githooks
+
+MSG_FILE="$1"
+
+if grep -qiE '^\s*(Claude-Session:|Co-Authored-By:.*(claude|anthropic|copilot|openai|gemini)|Generated with)' "$MSG_FILE"; then
+  echo "ERROR: Commit message contains a disallowed AI attribution trailer." >&2
+  echo "Remove Claude-Session / Co-Authored-By / Generated with lines and retry." >&2
+  exit 1
+fi

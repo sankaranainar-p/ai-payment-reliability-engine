@@ -73,7 +73,9 @@ def test_action_immutable():
     """Test that actions are immutable (frozen)."""
     action = Action.restart("payment", "SEV-2", "TEST-001", 1000)
 
-    with pytest.raises(Exception):  # FrozenInstanceError from dataclass
+    from dataclasses import FrozenInstanceError
+
+    with pytest.raises(FrozenInstanceError):
         action.severity = "SEV-1"
 
 

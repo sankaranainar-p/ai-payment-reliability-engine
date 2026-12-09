@@ -157,6 +157,6 @@ def test_llm_cache_dir_creation():
     """Test that cache directory is created automatically."""
     with tempfile.TemporaryDirectory() as tmpdir:
         cache_dir = Path(tmpdir) / "deep" / "nested" / "cache"
-        client = LLMClient(cache_dir=cache_dir)
+        LLMClient(cache_dir=cache_dir)
 
         assert cache_dir.exists()

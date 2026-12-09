@@ -7,8 +7,17 @@ Thanks for looking. ai-payment-reliability-engine is pre release, and issues and
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+pip install -e ".[bench,dev]"
+ruff check pre bench tests scripts tools
+mypy pre
+python scripts/verify_manifest.py
 pytest
+```
+
+Enable the commit-message hook once per clone:
+
+```bash
+git config core.hooksPath .githooks
 ```
 
 Frontend (optional):

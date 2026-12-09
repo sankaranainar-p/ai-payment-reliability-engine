@@ -4,11 +4,11 @@ tests/test_policy_verifier.py — Tests for policy verifier and invariants.
 Tests I1-I5 invariants and includes property tests using Hypothesis.
 """
 
-import pytest
-from hypothesis import given, strategies as st
+from hypothesis import given
+from hypothesis import strategies as st
 
-from pre.policy.action_catalog import Action, ActionType
-from pre.policy.verifier import PolicyVerifier, verify_action
+from pre.policy.action_catalog import Action
+from pre.policy.verifier import PolicyVerifier
 
 
 def test_invariant_i1_degraded_node():

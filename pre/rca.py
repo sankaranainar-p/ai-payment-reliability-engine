@@ -436,7 +436,7 @@ def _call_llm(alert_text: str, category: str, severity: str) -> dict | None:
     if content.startswith("```"):
         lines = content.splitlines()
         content = "\n".join(
-            l for l in lines[1:] if l.strip() not in ("```", "```json")
+            line for line in lines[1:] if line.strip() not in ("```", "```json")
         ).strip()
 
     parsed = json.loads(content)

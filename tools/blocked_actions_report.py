@@ -12,11 +12,8 @@ from __future__ import annotations
 
 import argparse
 from pathlib import Path
-from typing import Optional
 
-from pre.agents.propose import ActionProposalAgent
-from pre.agents.rca import RCAResult
-from pre.policy.action_catalog import Action, ActionType
+from pre.policy.action_catalog import Action
 from pre.policy.verifier import PolicyVerifier
 
 

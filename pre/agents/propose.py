@@ -89,7 +89,7 @@ class ActionProposalAgent:
 
     def _is_sev_1(self) -> bool:
         """Check if this is a SEV-1 incident."""
-        return self.rca_result.probable_cause and "SEV-1" in self._infer_severity()
+        return bool(self.rca_result.probable_cause) and "SEV-1" in self._infer_severity()
 
     def _is_sev_4(self) -> bool:
         """Check if this is a SEV-4 incident."""

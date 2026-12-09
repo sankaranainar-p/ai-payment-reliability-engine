@@ -1,67 +1,25 @@
-# Phase 2 Blockers — A7, A9, A11
+# Implementation Blockers & Open Items
 
-## Status: Three components need real implementation before Phase 3
+## Status Overview
 
-### A7 (Calibrated Triage Agent) — SCAFFOLDING ONLY
+### A7 (Calibrated Triage Agent) — TRAINING PIPELINE SHIPPED; LIVE RUNTIME WIRING OPEN
 
-**Issue**: The triage agent has the schema and interface, but the ML model is untrained and the LLM ensemble is a stub.
+**Status**: Training, isotonic calibration, and nested-CV threshold selection are implemented in `pre/agents/training/train_triage.py`, `tools/train_triage_model.py`, and `bench/nested_cv_threshold.py` (reports in `docs/a7_multisystem_training_report.md`). However, the runtime class `pre/agents/triage.py` still defaults to an untuned `abstention_tau = 0.65` and a placeholder `_ml_predict()` when no fitted model artifact is loaded.
 
-**What exists**:
-- `pre/agents/triage.py` with `TriageModel`, `TriageResult`, `KPIFeatures`
-- Placeholder logistic regression and isotonic calibration imports
-- Tests pass because they don't validate model outputs
-
-**What's missing**:
-1. **Model training**: Fit logistic regression on RCAEval train split (60%)
-2. **Isotonic calibration**: Fit on validation split (20%), using predicted probabilities
-3. **LLM reliability weights**: Learn per-class weights on validation split from LLM votes
-4. **Tau tuning**: Precision-vs-threshold sweep on validation set to find tau for 95% precision
-5. **Model persistence**: Save fitted model + calibrator + weights + tau to `models/triage_model.joblib`
-
-**Current state**:
-- `abstention_tau = 0.65` is hardcoded (untuned guess)
-- `_ml_predict()` returns `(0.5, "unknown")` (stub)
-- LLM reliability weights are empty dict
-
-**To fix**: Implement `tools/calibrate_triage.py` to actually train on RCAEval/OpenRCA validation split and generate a report showing precision at tau.
-
-**Blocking**: Phase 3 cannot use triage for real incident classification until this is done.
+**What remains**:
+1. Load persisted calibrated triage artifacts cleanly in `pre/agents/triage.py` (or fail explicitly if unloaded).
+2. Wire LLM reliability weights from validation runs into the runtime ensemble.
 
 ---
 
-### A9 (Faithfulness Checker) — JUDGE BACKENDS ARE STUBS
+### A9 (Faithfulness Checker) — RESOLVED IN `bench/faithfulness.py`
 
-**Issue**: Two-stage faithfulness logic is correct, but both judge backends return hardcoded scores.
+**Status**: Implemented and tested (`tests/test_faithfulness.py`). Both stage-2 judge backends are live in `bench/faithfulness.py`:
+- **Primary chat-model judge**: `ollama:qwen3.8:27b` (family-separated from the `llama3.1` RCA generator) with truncation detection and 3x-budget retry.
+- **NLI cross-encoder comparison backend**: `cross-encoder/nli-deberta-v3-base` via `sentence-transformers==3.0.1` (pinned in `requirements.txt`).
+- Canonical study outputs are committed under `docs/faithfulness/` (RE1-OB) and `docs/faithfulness_task1.4/` (RE2-TT) and tracked in `manifest.sha256`.
 
-**What exists**:
-- `pre/audit/faithfulness.py` with two-stage checking
-- `FaithfulnessChecker.stage1_check()` works (existence + anomaly)
-- `FaithfulnessChecker.stage2_check()` calls judge but gets constant 0.5
-
-**What's missing**:
-1. **NLI cross-encoder backend**: 
-   - `_judge_nli()` currently returns `similarity = 0.5`
-   - Needs: `from sentence_transformers import CrossEncoder`
-   - Call: `cross_encoder.predict([[evidence_text, claim_text]])`
-   - Add `sentence-transformers==3.0.1` to requirements.txt
-
-2. **Chat model backend**:
-   - `_judge_chat()` currently returns `similarity = 0.5`
-   - Needs: Call Ollama/Groq with entailment prompt
-   - Parse response to extract confidence score
-   - Currently just a placeholder
-
-**Current state**:
-- Tests pass because they only check that the structure records outputs
-- Both backends return 0.5 regardless of input
-- Human rating study has no real judge output to compare
-
-**To fix**: 
-1. Wire sentence-transformers NLI model into `_judge_nli()`
-2. Implement actual LLM entailment prompting in `_judge_chat()`
-3. Re-run human rating study with real judge outputs to validate
-
-**Blocking**: Phase 3 cannot validate RCA faithfulness against human consensus until judges are real.
+**Remaining item**: Human-rating consensus study (`docs/human_rating_rubric.md`, `bench/build_rating_harness.py`) is still pending human ratings (74 combined production claims vs. N=88 pre-registration target).
 
 ---
 
@@ -133,23 +91,12 @@ buried under Sprint 1 momentum the way the RQ-numbering item nearly did.
 
 ---
 
-## Requirements.txt Now Pinned
-
-`requirements.txt` created with:
-- Core working dependencies pinned (numpy, pandas, sklearn, networkx, pydantic, httpx)
-- sentence-transformers and vllm commented out with blockers noted
-- Next phases should uncomment once blockers are resolved
-
----
-
 ## Summary
 
-**A6 (Dependency Graph)**: ✅ Complete, tested, ready  
-**A8 (Evidence Agent)**: ✅ Complete, tested, ready  
-**A10 (Policy Verifier)**: ✅ Complete, tested, ready  
-
-**A7 (Triage)**: ⚠️ Scaffolding — needs model training + tau tuning from validation set  
-**A9 (Faithfulness)**: ⚠️ Scaffolding — needs real NLI + LLM judges, sentence-transformers installed  
-**A11 (Orchestrator)**: ⚠️ Scaffolding — needs live Ollama/vLLM test, end-to-end pipeline wiring  
-
-Phase 3 should prioritize these three in order: A7 (simplest, just train model), A9 (wire judges), A11 (full integration).
+- **A6 (Dependency Graph)**: Complete, tested
+- **A8 (Evidence Agent)**: Complete, tested
+- **A9 (Faithfulness Checker)**: Complete, tested (`bench/faithfulness.py`; human rating collection pending)
+- **A10 (Policy Verifier)**: Complete, tested
+- **A7 (Triage)**: Training & nested-CV complete; runtime model loading in `pre/agents/triage.py` still open
+- **A11 (Orchestrator)**: Scaffolded & unit-tested; live end-to-end pipeline + vLLM validation still open
+- **Live Verification Stubs**: `pre/verification.py` and `pre/monitor.py` still raise `NotImplementedError` until a real metrics client is wired (see `DESIGN.md`)

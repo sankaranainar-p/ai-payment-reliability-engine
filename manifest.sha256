@@ -1,118 +1,115 @@
 # Artefact integrity baseline — Task 0.4
-# Regenerated: 2026-09-14 (post d3ab6a5e — all 8 artefacts now tracked)
-# Repo root: /Users/Sankar/ai-research-development/ai-agentic-works
+# Paths are repo-relative; verified in CI via `python scripts/verify_manifest.py`.
 #
-# "git commit" is the commit whose tree contains the exact bytes hashed below,
-# verified via `git rev-parse <commit>:<path>` matching `git hash-object <path>`
-# for every entry. All 8 requested artefacts are tracked and clean (no pending
-# working-tree diff) as of this regeneration.
+# "git_commit" records the commit whose tree contains the exact bytes hashed
+# below. Every tracked artefact must match its sha256 and size_bytes.
 
-path: /Users/Sankar/ai-research-development/ai-agentic-works/ai-payment-reliability-engine/docs/faithfulness/judge_scores.jsonl
+path: docs/faithfulness/judge_scores.jsonl
 sha256: 064f29af64b1429f5b25546aeabcbc83001bd354c33d63d0d8e0c66994fbc7c5
 size_bytes: 66342
 git_commit: 73a5dfce
 
-path: /Users/Sankar/ai-research-development/ai-agentic-works/ai-payment-reliability-engine/docs/b2_rcaeval_parity_report.csv
+path: docs/b2_rcaeval_parity_report.csv
 sha256: b256c16ecbcb6fdb74bcce617884f9bc87047af4eb5e32e4afe27ed32ef53116
 size_bytes: 321
 git_commit: c510b7c6
 
-path: /Users/Sankar/ai-research-development/ai-agentic-works/ai-payment-reliability-engine/docs/a7_multisystem_training_report.md
+path: docs/a7_multisystem_training_report.md
 sha256: d1fb372c56a6ed378307cc5296e4a33807439183ebc409d5b2cf50f32aa3ebe5
 size_bytes: 5716
 git_commit: d3ab6a5e
 
-path: /Users/Sankar/ai-research-development/ai-agentic-works/ai-payment-reliability-engine/docs/a7_multisystem_precision_vs_tau.csv
+path: docs/a7_multisystem_precision_vs_tau.csv
 sha256: 4e3ed655b282dd90da7d06c06df681dd10a23058686c7465bd6f1a10bb2dcb96
 size_bytes: 3371
 git_commit: d3ab6a5e
 
-path: /Users/Sankar/ai-research-development/ai-agentic-works/ai-payment-reliability-engine/data/taxonomy.yaml
+path: data/taxonomy.yaml
 sha256: 762995206cb1c187e9d5f856c578526586b4caef5f020bb1e4071547ff9ad8d5
 size_bytes: 2881
 git_commit: 79d1b59c
 
-path: /Users/Sankar/ai-research-development/ai-agentic-works/ai-payment-reliability-engine/PROTOCOL.md
-sha256: 827955408035d0bb252197f247527b9d857a3c8c397aecc51ae8ac13e93c887c
-size_bytes: 27327
-git_commit: 73a5dfce
+path: PROTOCOL.md
+sha256: 1a33a3e8595cdecc37d6b6b09bb49c95bf178a2f8c8f8e3121164609ca4cae60
+size_bytes: 27595
+git_commit: b42d393
 
-path: /Users/Sankar/ai-research-development/ai-agentic-works/ai-payment-reliability-engine/docs/a7_multisystem_precision_vs_tau.png
-sha256: 40d0db87bca2aebfa40988dc29666aead78b3cd96b5badbd4a8de4c14dae2a2b
-size_bytes: 58849
-git_commit: d3ab6a5e
+path: docs/a7_multisystem_precision_vs_tau.png
+sha256: a439518d8ee203d434e978cad98f3016717fe7562fcbf95d226b54aaa47bbeea
+size_bytes: 46269
+git_commit: 8d39ecd
 
-path: /Users/Sankar/ai-research-development/ai-agentic-works/ai-payment-reliability-engine/docs/faithfulness_by_claim_type.png
+path: docs/faithfulness_by_claim_type.png
 sha256: 6dfe83c7f1c1d48496b445de76af569272fe6ece3bb29192fff46fcc09b2606d
 size_bytes: 58070
 git_commit: d3ab6a5e
 
-path: /Users/Sankar/ai-research-development/ai-agentic-works/ai-payment-reliability-engine/bench/nested_cv_threshold.py
+path: bench/nested_cv_threshold.py
 sha256: d9dde3c66099e1b5228dac5d16145b30121a2e37bbf3f9ac2f5b30df27fdc0a6
 size_bytes: 13166
 git_commit: b85ada7f
 
-path: /Users/Sankar/ai-research-development/ai-agentic-works/ai-payment-reliability-engine/bench/nested_cv_threshold_output.txt
+path: bench/nested_cv_threshold_output.txt
 sha256: bd1dbb27ab1918d825d112b044bd32d66d765635045e21f57633e70b7648e887
 size_bytes: 5987
 git_commit: b85ada7f
 
-path: /Users/Sankar/ai-research-development/ai-agentic-works/ai-payment-reliability-engine/bench/loso_task1.3.py
+path: bench/loso_task1.3.py
 sha256: 2abf83a97683bdbd077f18cd56f9a43d38306227f4e2eb027815dfc11bc6624f
 size_bytes: 13161
 git_commit: 3f5fbb6b
 
-path: /Users/Sankar/ai-research-development/ai-agentic-works/ai-payment-reliability-engine/bench/loso_task1.3_output.txt
+path: bench/loso_task1.3_output.txt
 sha256: e9e0ef8cf0c9d960faa7edf2878555caddb246e59d92e2bb93317037c80336f1
 size_bytes: 13219
 git_commit: 3f5fbb6b
 
-path: /Users/Sankar/ai-research-development/ai-agentic-works/ai-payment-reliability-engine/bench/loso_task1.3_normalized.py
-sha256: 901d27a79f0e12a837a64e3a98a4a0cddb60185d42234483cb63a7d57b384b70
-size_bytes: 9946
-git_commit: c712fab6
+path: bench/loso_task1.3_normalized.py
+sha256: 1737ef7f5ba5b6b81cb2c1e3d244000c53c2f3b8e66c67c5efbd0dc8e9608c42
+size_bytes: 9928
+git_commit: 7af9555
 
-path: /Users/Sankar/ai-research-development/ai-agentic-works/ai-payment-reliability-engine/bench/loso_task1.3_normalized_output.txt
+path: bench/loso_task1.3_normalized_output.txt
 sha256: 85cfb0c343c471cf3f693ea717b99d87734fa3fb5b414bc6b6b42f90c7b84d8a
 size_bytes: 5337
 git_commit: c712fab6
 
-path: /Users/Sankar/ai-research-development/ai-agentic-works/ai-payment-reliability-engine/docs/faithfulness_task1.4/sampling_frame.json
+path: docs/faithfulness_task1.4/sampling_frame.json
 sha256: 9bab27516cb282c0136ff7286bcba858c321f63dee649c65ce62afee4d9942d3
 size_bytes: 12227
 git_commit: 37f65c3a
 
-path: /Users/Sankar/ai-research-development/ai-agentic-works/ai-payment-reliability-engine/docs/faithfulness_task1.4/drawn_sample.json
+path: docs/faithfulness_task1.4/drawn_sample.json
 sha256: f14a145706c051e0d459185a921432b6d74e3c7ec15c08c26d984389078791d2
 size_bytes: 2034
 git_commit: 37f65c3a
 
-path: /Users/Sankar/ai-research-development/ai-agentic-works/ai-payment-reliability-engine/docs/faithfulness_task1.4/judge_scores_expanded.jsonl
+path: docs/faithfulness_task1.4/judge_scores_expanded.jsonl
 sha256: dd2eaddd404d94bfdbe50e6b2e9824ee275799e31c2127528400de2532c73778
 size_bytes: 146325
 git_commit: 37f65c3a
 
-path: /Users/Sankar/ai-research-development/ai-agentic-works/ai-payment-reliability-engine/docs/faithfulness_task1.4/judge_scores_probe.jsonl
+path: docs/faithfulness_task1.4/judge_scores_probe.jsonl
 sha256: b0a41302566c64ff5dac7202287aa61e54dbb7eeed27416d4106096c3344efca
 size_bytes: 54619
 git_commit: 37f65c3a
 
-path: /Users/Sankar/ai-research-development/ai-agentic-works/ai-payment-reliability-engine/docs/faithfulness_task1.4/manifest.json
+path: docs/faithfulness_task1.4/manifest.json
 sha256: f4f610d181fe73ce04337be7bd84fbf959be4ac1e4bcaac631adc754017ebf5a
 size_bytes: 3121
 git_commit: 37f65c3a
 
-path: /Users/Sankar/ai-research-development/ai-agentic-works/ai-payment-reliability-engine/docs/faithfulness_task1.4/cost_ledger.jsonl
+path: docs/faithfulness_task1.4/cost_ledger.jsonl
 sha256: 6772f98d9da3ce33b4b8f885204503415f7271dc8caf0492dd8f34a3629c97dc
 size_bytes: 91872
 git_commit: 37f65c3a
 
-path: /Users/Sankar/ai-research-development/ai-agentic-works/ai-payment-reliability-engine/bench/ablation_task1.3_tier1_2_graph_boost.py
+path: bench/ablation_task1.3_tier1_2_graph_boost.py
 sha256: b69099863cf575fa1d0bc5f548405e522fc01a2788f83b1fc7e75c120bee529c
 size_bytes: 14674
 git_commit: d65b58f0
 
-path: /Users/Sankar/ai-research-development/ai-agentic-works/ai-payment-reliability-engine/bench/ablation_task1.3_tier1_2_graph_boost_output.txt
+path: bench/ablation_task1.3_tier1_2_graph_boost_output.txt
 sha256: 61e85dba7aee35e4567c7c840fcafa5817945b35e2b8218b073eb9f814a02db5
 size_bytes: 21805
 git_commit: d65b58f0
@@ -146,15 +143,11 @@ git_commit: d65b58f0
 #   services-in-case almost always) -- scale mismatch fixed, but this one
 #   feature's within-TT informativeness stays low. Both this and the pre-fix
 #   entry above are kept in the audit trail for provenance; do not delete either.
-# - nested_cv_threshold.py / _output.txt: the original run (session 73cfbaa5,
-#   script now lost from /private/tmp but its execution independently
-#   verified via the Claude Code session transcript at
-#   /Users/sankaranainarparamasivan/.claude/projects/-Users-Sankar-ai-research-development-ai-agentic-works-ai-payment-reliability-engine/73cfbaa5-3229-45fd-b920-51475a045956.jsonl,
-#   lines 1386-1387) produced tau*=0.7418, OOF precision=0.8684, test
-#   precision 1/2 at coverage 2/51. This session's independent rerun (commit
-#   b85ada7f) reproduces the same result to grid resolution, confirming it's
-#   a deterministic, stable property of this model/data/seed combination, not
-#   an artifact of either specific run.
+# - nested_cv_threshold.py / _output.txt: the original exploratory run
+#   produced tau*=0.7418, OOF precision=0.8684, test precision 1/2 at
+#   coverage 2/51. The tracked independent rerun reproduces the same result
+#   to grid resolution, confirming it is a deterministic, stable property of
+#   this model/data/seed combination, not an artifact of a single run.
 # - judge_scores.jsonl: canonical run is 20260910T170647Z (generated at git_sha
 #   ce9491b1 per its own manifest.json), moved from the gitignored results/
 #   tree to docs/faithfulness/ and committed at 73a5dfce. A newer, unused

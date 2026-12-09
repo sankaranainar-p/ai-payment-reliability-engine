@@ -196,8 +196,8 @@ def _load_traces(traces_csv: Path) -> list[Span]:
     for row in df.itertuples(index=False):
         r = {k: _clean(v) for k, v in row._asdict().items()}
 
-        def _int(key: str, default: int = 0) -> int:
-            v = r.get(key)
+        def _int(key: str, default: int = 0, row_map: dict[str, str | None] = r) -> int:
+            v = row_map.get(key)
             try:
                 return int(float(v)) if v is not None else default
             except ValueError:

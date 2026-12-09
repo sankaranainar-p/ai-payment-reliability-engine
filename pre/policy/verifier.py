@@ -103,7 +103,7 @@ class PolicyVerifier:
         # Find recent actions on the same service
         recent_threshold = action.timestamp - 120
 
-        for (service, ts), prev_action in self.action_history.items():
+        for (service, ts), _prev_action in self.action_history.items():
             if service == action.target_service and ts >= recent_threshold:
                 return False  # Found a recent action on same target
 

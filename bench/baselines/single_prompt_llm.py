@@ -108,7 +108,7 @@ def rank(case: FailureCase, inject_time: int | None = None) -> list[str]:
         content = resp.json()["choices"][0]["message"]["content"].strip()
         if content.startswith("```"):
             lines = content.splitlines()
-            content = "\n".join(l for l in lines[1:] if l.strip() not in ("```", "```json")).strip()
+            content = "\n".join(line for line in lines[1:] if line.strip() not in ("```", "```json")).strip()
         parsed = json.loads(content)
     except Exception:
         return []

@@ -19,10 +19,6 @@ to results/reliability_diagram.png.
 from __future__ import annotations
 
 import argparse
-from pathlib import Path
-
-from bench.metrics import macro_f1, expected_calibration_error, brier_score
-from bench.metrics import coverage_at_tau, precision_at_tau
 
 
 def evaluate_triage_model(split: str = "validation"):

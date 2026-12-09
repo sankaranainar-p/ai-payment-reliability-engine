@@ -4,7 +4,6 @@ tests/test_propose.py — Tests for action proposal agent.
 Tests that actions are proposed correctly based on RCA results.
 """
 
-import pytest
 
 from pre.agents.propose import ActionProposalAgent
 from pre.agents.rca import RCAResult

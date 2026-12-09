@@ -27,8 +27,8 @@ import pytest
 from bench.baselines.openrca_agent import (
     _parse_record_block,
     evaluate,
-    scoring_points_from_record,
     score_predictions,
+    scoring_points_from_record,
 )
 
 FIXTURE_PATH = Path(__file__).parent / "fixtures" / "openrca" / "agent-Bank.csv"

@@ -13,7 +13,7 @@ from __future__ import annotations
 import time
 from dataclasses import dataclass
 from enum import Enum
-from typing import Callable, Optional
+from typing import Any, Callable, Optional
 
 from pre.audit.ledger import Ledger, StepOutcome
 
@@ -74,7 +74,7 @@ class Orchestrator:
         """
         self.ledger = ledger or Ledger()
         self.steps: list[PipelineStep] = []
-        self.results: dict[str, any] = {}
+        self.results: dict[str, Any] = {}
         self.total_tokens = 0
 
     def add_step(
@@ -95,7 +95,7 @@ class Orchestrator:
         step = PipelineStep(name, func, wall_budget, token_budget)
         self.steps.append(step)
 
-    def run(self) -> dict[str, any]:
+    def run(self) -> dict[str, Any]:
         """Execute the pipeline.
 
         Returns:
@@ -104,7 +104,7 @@ class Orchestrator:
         Raises:
             StepTimeout: If any step exceeds its budget
         """
-        context = {}
+        context: dict[str, Any] = {}
 
         for step in self.steps:
             start_time = time.time()

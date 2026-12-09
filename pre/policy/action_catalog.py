@@ -8,9 +8,8 @@ verifier for invariant checking before execution.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import Enum
-from typing import Optional
 
 
 class ActionType(Enum):
@@ -35,7 +34,7 @@ class Action:
     case_id: str  # Incident case ID
     timestamp: int  # Unix seconds when action was proposed
     description: str  # Human-readable description
-    parameters: dict = None  # Type-specific parameters
+    parameters: dict = field(default_factory=dict)  # Type-specific parameters
 
     def __post_init__(self):
         if self.parameters is None:

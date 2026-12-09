@@ -27,7 +27,7 @@ class StepOutcome:
     tokens_used: int = 0
     error: Optional[str] = None
     timed_out: bool = False
-    timestamp: float = None
+    timestamp: Optional[float] = None
     detail: Optional[dict] = None  # free-form payload (SLI value, query, observed state)
 
     def __post_init__(self):
@@ -64,7 +64,7 @@ class Ledger:
         Returns:
             List of StepOutcome objects in order
         """
-        outcomes = []
+        outcomes: list[StepOutcome] = []
         if not self.path.exists():
             return outcomes
 

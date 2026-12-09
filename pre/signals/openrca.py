@@ -95,7 +95,6 @@ categorisation this project made, not something OpenRCA itself defines.
 from __future__ import annotations
 
 import math
-from bisect import bisect_left, bisect_right
 from pathlib import Path
 from typing import Iterator, Optional
 
@@ -265,7 +264,7 @@ def _resample_to_1s(
             last_value = native_values[idx]
             idx += 1
             started = True
-        if not started:
+        if not started or last_value is None:
             continue
         times.append(t)
         values.append(last_value)

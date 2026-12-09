@@ -64,7 +64,7 @@ async def _notify_slack(message: str, severity: str) -> None:
         return
 
     try:
-        from slack_sdk.web.async_client import AsyncWebClient  # type: ignore
+        from slack_sdk.web.async_client import AsyncWebClient
 
         client = AsyncWebClient(token=token)
         await client.chat_postMessage(

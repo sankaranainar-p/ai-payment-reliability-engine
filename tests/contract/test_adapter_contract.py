@@ -108,7 +108,7 @@ def test_adapter_yields_failure_case_and_ground_truth_pairs(adapter_name):
 @pytest.mark.parametrize("adapter_name", list(ADAPTER_CASES))
 def test_failure_case_required_fields_are_well_formed(adapter_name):
     cases = ADAPTER_CASES[adapter_name]()
-    for fc, gt in cases:
+    for fc, _gt in cases:
         assert isinstance(fc.case_id, str) and fc.case_id
         assert isinstance(fc.dataset, str) and fc.dataset
         assert isinstance(fc.system, str) and fc.system
@@ -153,7 +153,7 @@ def test_metric_series_keys_and_shapes(adapter_name):
 @pytest.mark.parametrize("adapter_name", list(ADAPTER_CASES))
 def test_log_events_and_spans_are_correct_types(adapter_name):
     cases = ADAPTER_CASES[adapter_name]()
-    for fc, gt in cases:
+    for fc, _gt in cases:
         assert all(isinstance(e, LogEvent) for e in fc.logs)
         assert all(isinstance(s, Span) for s in fc.traces)
 

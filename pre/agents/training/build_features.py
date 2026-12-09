@@ -20,11 +20,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.preprocessing import OneHotEncoder
 
-from pre.signals.rcaeval import RCAEvalAdapter
-from pre.signals.alert_synth import synthesize_alert
 from pre.agents.triage import KPIFeatures
+from pre.signals.alert_synth import synthesize_alert
+from pre.signals.rcaeval import RCAEvalAdapter
 
 
 def _strip_numbers(text: str) -> str:
@@ -93,9 +92,8 @@ def build_features(
         alert_texts = [_strip_numbers(t) if t != "[SILENT ALERT]" else t for t in alert_texts]
         print(f"  After stripping: example text = {alert_texts[0][:100]}")
 
-    # Fit TF-IDF on non-silent alerts
+    # Fit TF-IDF on alerts
     print("Fitting TF-IDF vectorizer...")
-    non_silent_texts = [t for t in alert_texts if t != "[SILENT ALERT]"]
 
     tfidf = TfidfVectorizer(max_features=100, min_df=2, max_df=0.8)
     tfidf_features = tfidf.fit_transform([t for t in alert_texts]).toarray()
@@ -164,7 +162,7 @@ def build_features(
     X_structured_only = structured_features
     X_combined = np.hstack([tfidf_features, structured_features, kpi_array])
 
-    print(f"\nFeature matrix shapes:")
+    print("\nFeature matrix shapes:")
     print(f"  TF-IDF only: {X_tfidf_only.shape}")
     print(f"  Structured only: {X_structured_only.shape}")
     print(f"  Combined (TF-IDF + Structured + KPI): {X_combined.shape}")
@@ -195,7 +193,7 @@ def build_features(
     print(f"\n✅ Features saved to {output_path}")
     print(f"   Combined shape: {X.shape}")
     print(f"   Cases: {case_count} (silent: {silent_count})")
-    print(f"\nFeature counts for ablation:")
+    print("\nFeature counts for ablation:")
     print(f"   TF-IDF columns: {tfidf_features.shape[1]}")
     print(f"   Structured columns: {structured_features.shape[1]}")
     print(f"   KPI columns: {kpi_array.shape[1]}")
@@ -214,7 +212,7 @@ def build_features(
     try:
         df_tfidf.to_parquet(tfidf_path)
         print(f"   TF-IDF only: {tfidf_path}")
-    except:
+    except Exception:
         pass
 
     # Save Structured only version — keep the named one-hot columns
@@ -229,7 +227,7 @@ def build_features(
     try:
         df_structured.to_parquet(structured_path)
         print(f"   Structured only: {structured_path}")
-    except:
+    except Exception:
         pass
 
 

@@ -101,7 +101,7 @@ def featurize_pack(pack: EvidencePack) -> np.ndarray:
     kpi_items = [(rank, it) for rank, it in enumerate(pack.items, start=1) if it.type == "kpi"]
 
     max_z = {f: 0.0 for f in METRIC_FAMILIES}
-    best_rank = {f: None for f in METRIC_FAMILIES}
+    best_rank: dict[str, int | None] = {f: None for f in METRIC_FAMILIES}
     topk_count = {f: 0 for f in METRIC_FAMILIES}
 
     for rank, it in kpi_items:
@@ -118,7 +118,7 @@ def featurize_pack(pack: EvidencePack) -> np.ndarray:
 
     return np.array(
         [np.log1p(max_z[f]) for f in METRIC_FAMILIES]
-        + [1.0 / best_rank[f] if best_rank[f] else 0.0 for f in METRIC_FAMILIES]
+        + [1.0 / r if (r := best_rank[f]) else 0.0 for f in METRIC_FAMILIES]
         + [float(topk_count[f]) for f in METRIC_FAMILIES]
         + [1.0 if top1_fam == f else 0.0 for f in METRIC_FAMILIES]
         + [float(len(pack.items))],

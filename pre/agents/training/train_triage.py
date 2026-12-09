@@ -17,13 +17,13 @@ import argparse
 import sys
 from pathlib import Path
 
+import joblib
 import numpy as np
 import pandas as pd
-from sklearn.linear_model import LogisticRegression
 from sklearn.isotonic import IsotonicRegression
-from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import train_test_split
-import joblib
+from sklearn.preprocessing import StandardScaler
 
 try:
     import matplotlib.pyplot as plt
@@ -141,15 +141,12 @@ def run_diagnostics(X, y, X_train, X_val, y_train, y_val, alert_texts=None, case
     if worst_feature_set == 'kpi':
         X_train_test = X_train_kpi_scaled
         X_val_test = X_val_kpi_scaled
-        feature_name = "KPI-only"
     elif worst_feature_set == 'tfidf':
         X_train_test = X_train_tfidf_scaled
         X_val_test = X_val_tfidf_scaled
-        feature_name = "TF-IDF-only"
     else:
         X_train_test = X_train_scaled
         X_val_test = X_val_scaled
-        feature_name = "Combined"
 
     print(f"{'C':<10} {'Train Acc':<15} {'Val Acc':<15} {'Gap':<10}")
     print("-" * 50)
@@ -190,14 +187,14 @@ def run_diagnostics(X, y, X_train, X_val, y_train, y_val, alert_texts=None, case
 
         nonzero_fractions = np.array(nonzero_fractions)
 
-        print(f"\nValidation set vocabulary overlap:")
+        print("\nValidation set vocabulary overlap:")
         print(f"  Average nonzero fraction: {nonzero_fractions.mean():.3f}")
         print(f"  Median: {np.median(nonzero_fractions):.3f}")
         print(f"  Min: {nonzero_fractions.min():.3f}")
         print(f"  Max: {nonzero_fractions.max():.3f}")
 
         # Show example alert texts side-by-side
-        print(f"\nExample Alert Texts (Training vs Validation from same class):")
+        print("\nExample Alert Texts (Training vs Validation from same class):")
         print("-" * 80)
 
         # Find one class that appears in both train and val
@@ -450,7 +447,7 @@ def train_triage(
     joblib.dump(scaler, scaler_path)
     joblib.dump(isotonic, isotonic_path)
 
-    print(f"\n✅ Model saved:")
+    print("\n✅ Model saved:")
     print(f"  LR model: {model_path}")
     print(f"  Scaler: {scaler_path}")
     print(f"  Isotonic: {isotonic_path}")

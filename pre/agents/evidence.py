@@ -21,7 +21,7 @@ import networkx as nx
 import numpy as np
 
 from pre.signals.alert_synth import Alert
-from pre.signals.types import FailureCase, LogEvent, Span
+from pre.signals.types import FailureCase, Span
 
 
 @dataclass(frozen=True)
@@ -108,7 +108,7 @@ class EvidenceRanker:
 
     def _compute_baseline_boundary(self) -> int:
         """Find the temporal midpoint (split between pre and post baseline)."""
-        all_times = []
+        all_times: list[int] = []
         for series in self.case.metrics.values():
             all_times.extend(series.times)
 
@@ -118,7 +118,7 @@ class EvidenceRanker:
 
     def _split_times(self) -> tuple[list[int], list[int]]:
         """Split times into pre-baseline and post-baseline."""
-        all_times = []
+        all_times: list[int] = []
         for series in self.case.metrics.values():
             all_times.extend(series.times)
 
@@ -132,7 +132,7 @@ class EvidenceRanker:
 
     def rank_kpis(self) -> list[EvidenceItem]:
         """Rank KPIs by robust z-score anomaly."""
-        items = []
+        items: list[EvidenceItem] = []
 
         for key, series in self.case.metrics.items():
             if not series.values or len(series.values) < 2:
@@ -176,7 +176,7 @@ class EvidenceRanker:
 
     def rank_spans(self) -> list[EvidenceItem]:
         """Rank spans by error-ratio change."""
-        items = []
+        items: list[EvidenceItem] = []
 
         if not self.case.traces:
             return items
@@ -227,17 +227,17 @@ class EvidenceRanker:
 
     def rank_logs(self) -> list[EvidenceItem]:
         """Rank log templates by novelty (post-window only)."""
-        items = []
+        items: list[EvidenceItem] = []
 
         if not self.case.logs:
             return items
 
         # Split logs by baseline
         pre_templates = Counter(
-            l.template_hash for l in self.case.logs if l.time < self.baseline_boundary
+            log.template_hash for log in self.case.logs if log.time < self.baseline_boundary
         )
         post_templates = Counter(
-            l.template_hash for l in self.case.logs if l.time >= self.baseline_boundary
+            log.template_hash for log in self.case.logs if log.time >= self.baseline_boundary
         )
 
         # Novelty score: appears post but not pre (or mostly post)
@@ -248,7 +248,7 @@ class EvidenceRanker:
             if novelty > 0.5:  # Favor templates with post-window dominance
                 # Find the log event for context
                 log_event = next(
-                    (l for l in self.case.logs if l.template_hash == logtpl_hash),
+                    (log for log in self.case.logs if log.template_hash == logtpl_hash),
                     None,
                 )
 
