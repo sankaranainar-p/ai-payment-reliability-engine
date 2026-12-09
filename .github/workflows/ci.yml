@@ -64,6 +64,12 @@ jobs:
       - name: Run pytest with coverage
         run: pytest --cov=pre --cov-report=term-missing
 
+      - name: Run offline smoke benchmark
+        run: |
+          python -m bench.run_benchmark --config bench/configs/re1_ob_smoke.yaml
+          test -f results/re1_ob_smoke/manifest.json
+          test -f results/re1_ob_smoke/metrics.csv
+
   frontend:
     runs-on: ubuntu-latest
     defaults:
