@@ -4,7 +4,7 @@
 
 ### A7 (Calibrated Triage Agent) — TRAINING PIPELINE SHIPPED; LIVE RUNTIME WIRING OPEN
 
-**Status**: Training, isotonic calibration, and nested-CV threshold selection are implemented in `pre/agents/training/train_triage.py`, `tools/train_triage_model.py`, and `bench/nested_cv_threshold.py` (reports in `docs/a7_multisystem_training_report.md`). However, the runtime class `pre/agents/triage.py` still defaults to an untuned `abstention_tau = 0.65` and a placeholder `_ml_predict()` when no fitted model artifact is loaded.
+**Status**: Training, isotonic calibration, and nested-CV threshold selection are implemented in `pre/agents/training/train_triage.py`, `tools/train_triage_model.py`, and `bench/experiments/nested_cv_threshold.py` (reports in `docs/a7_multisystem_training_report.md`). However, the runtime class `pre/agents/triage.py` still defaults to an untuned `abstention_tau = 0.65` and a placeholder `_ml_predict()` when no fitted model artifact is loaded.
 
 **What remains**:
 1. Load persisted calibrated triage artifacts cleanly in `pre/agents/triage.py` (or fail explicitly if unloaded).
@@ -71,7 +71,7 @@
 in-sample threshold result from `tools/train_triage_model.py`: validation ECE 0.000,
 precision 0.867. That number is leak-inflated — the isotonic calibrator and the tau sweep
 both see the same validation split. Task 1.2's nested-CV rerun
-(`bench/nested_cv_threshold.py`, commit `b85ada7f`, tracked in `manifest.sha256`)
+(`bench/experiments/nested_cv_threshold.py`, commit `b85ada7f`, tracked in `manifest.sha256`)
 establishes the honest out-of-sample numbers.
 
 **What changes**:

@@ -68,10 +68,10 @@ exclude = [
   "data/openrca",
   "results",
   # Frozen experiment scripts hashed in manifest.sha256
-  "bench/nested_cv_threshold.py",
-  "bench/loso_task1.3.py",
-  "bench/loso_task1.3_normalized.py",
-  "bench/ablation_task1.3_tier1_2_graph_boost.py",
+  "bench/experiments/nested_cv_threshold.py",
+  "bench/experiments/loso_task1.3.py",
+  "bench/experiments/loso_task1.3_normalized.py",
+  "bench/experiments/ablation_task1.3_tier1_2_graph_boost.py",
 ]
 
 [tool.ruff.lint]

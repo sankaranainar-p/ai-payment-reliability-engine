@@ -69,23 +69,19 @@ follow the same provider selection order:
 - **No `SLACK_BOT_TOKEN`** → notifications logged only
 - **No `PAGERDUTY_ROUTING_KEY`** → escalations logged only
 
+## Two-Track Architecture Boundary
+
+This repository intentionally hosts two clearly separated tracks that share `data/taxonomy.yaml`:
+
+1. **Live Incident Service** (`pre/main.py`, `pre/api/`, `pre/auth.py`, `pre/agent_loop.py`, `pre/classifier/`, `pre/rca.py`, `pre/remediation/`, `pre/telemetry/`, `pre/verification.py`, `pre/monitor.py`, `pre/database.py`, `frontend/`):
+   - FastAPI + SQLite + React dashboard for real-time alert classification, template-backed RCA, remediation dispatch, and Prometheus SLI verification (`PROM_URL`).
+   - Deployed with lightweight dependencies via `requirements-api.txt` and `render.yaml`.
+2. **Research & Evaluation Core** (`pre/agents/`, `pre/signals/`, `pre/graph/`, `pre/policy/`, `pre/audit/`, `pre/llm/`, `bench/`):
+   - Reproducible offline/online evaluation pipeline against RCAEval and OpenRCA telemetry (`FailureCase` / `GroundTruth`), evidence-grounded citation-verified RCA (`pre/agents/rca.py`), two-stage faithfulness auditing (`bench/faithfulness.py`), and frozen experiment scripts (`bench/experiments/`).
+
 ## Known Limitations
 
-- **Verification and monitor breach detection are stubs.** `pre/verification.py`
-  and `pre/monitor.py` previously simulated outcomes with `random.random()`;
-  they now raise `NotImplementedError` instead, so the pipeline never
-  silently fabricates a "resolved" result. Concretely:
-  - Background paths (startup seeding, the monitor's probabilistic breach
-    check) catch this exception per-incident and log a `seeding_error` /
-    `monitor_poll_error` event, so the app keeps running.
-  - The direct `POST /trigger` path does **not** catch it: calling
-    `/trigger` today returns HTTP 500 once it reaches the verify layer.
-  - To restore end-to-end incident processing, implement a real metrics
-    client (suggested module: `pre.telemetry.metrics_client`) that re-polls
-    the SLI named in `data/taxonomy.yaml` `sli_map` for the affected
-    service and compares it against a threshold, then call it from
-    `pre/verification.py::_check_resolution` and
-    `pre/monitor.py::_probabilistic_breach`.
+- **Live verification without Prometheus**: `pre/verification.py` and `pre/monitor.py` delegate to `pre/telemetry/metrics_client.py`. When `PROM_URL` (or `A13_VERIFY_SLI`) is set, live Prometheus queries determine `resolved` / `unresolved`. When unset, `POST /trigger` completes cleanly with `verification.status = "unverified"` (`simulated = False`) and never fabricates `"resolved"`.
 
 ## Deployment
 
@@ -107,7 +103,8 @@ pre/
 ├── database.py             Async SQLite persistence (aiosqlite)
 ├── agent_log.py            Thread-safe in-memory event log
 ├── monitor.py              Background asyncio monitor loop
-├── verification.py         Post-remediation verification
+├── telemetry/              Deterministic MetricsClient (Prometheus + unconfigured safe no-op)
+├── verification.py         Post-remediation verification (delegates to pre/telemetry)
 ├── agents/                 Research agent pipeline (triage, evidence, RCA, propose, orchestrator, training)
 ├── audit/                  Run manifests and per-call cost/latency ledger
 ├── execute/                flagd fault-injection executor (A13 testbed)
@@ -162,8 +159,14 @@ bench/                       Benchmark harness (A14, PROTOCOL.md RQ1-5)
 │                             results/<run_id>/{manifest.json,metrics.csv}
 ├── metrics.py                macro_f1, ECE, Brier, AC@k, Avg@5
 │                             (RCAEval-compatible), faithfulness
+├── faithfulness.py           Two-stage RCA faithfulness checker (A9)
+├── run_faithfulness_study.py Faithfulness study runner
+├── build_rating_harness.py   Human rating harness generator
 ├── configs/                  YAML configs (see re1_ob_smoke.yaml for
 │                             the minimal harness-smoke-test shape)
+├── experiments/              Frozen paper/task experiment scripts & raw outputs
+│                             (nested_cv_threshold, loso_task1.3*, ablation_task1.3*)
+│                             hashed in manifest.sha256
 └── baselines/
     ├── __init__.py            BASELINE_IDS = B1..B5
     ├── rules.py               B1: n-sigma deviation ranking, no learning

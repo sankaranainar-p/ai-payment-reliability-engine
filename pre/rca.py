@@ -1,5 +1,12 @@
 """
-app/rca.py — Root Cause Analysis generator for payment reliability incidents.
+pre/rca.py — Live-service Root Cause Analysis generator for payment reliability incidents.
+
+Architecture boundary:
+  - This module serves the live FastAPI 5-layer agent loop (`pre/agent_loop.py`),
+    taking a single alert string + classified category and returning a structured
+    dict via Groq → Ollama → deterministic template fallback.
+  - For evidence-grounded, citation-verified research RCA over `FailureCase`
+    evidence packs (A8/A9 faithfulness evaluation), see `pre/agents/rca.py`.
 
 Provider priority:
   1. Groq  (cloud)  — when GROQ_API_KEY is set
