@@ -13,4 +13,4 @@ python-json-logger==2.0.7
 PyYAML==6.0.3
 scikit-learn==1.6.1
 starlette==0.38.1
-uvicorn==0.30.1
+uvicorn==0.56.0
