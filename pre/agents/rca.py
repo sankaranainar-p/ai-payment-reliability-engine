@@ -23,8 +23,8 @@ import re
 from typing import Optional
 
 from pydantic import BaseModel, Field, ValidationError, field_validator
+from rcaground.agents.evidence import EvidencePack
 
-from pre.agents.evidence import EvidencePack
 from pre.llm.client import LLMClient
 
 # ---------------------------------------------------------------------------

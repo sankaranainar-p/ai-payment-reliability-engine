@@ -11,8 +11,7 @@ silently loaded zero cases from any real RE2 dataset.
 from __future__ import annotations
 
 import pytest
-
-from pre.signals.rcaeval import _resolve_metrics_file
+from rcaground.signals.rcaeval import _resolve_metrics_file
 
 
 def test_prefers_data_csv_when_present(tmp_path):

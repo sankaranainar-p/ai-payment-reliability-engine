@@ -11,13 +11,14 @@ from pathlib import Path
 
 import pytest
 import yaml
-
-from bench.run_benchmark import (
+from rcaground.bench.run_benchmark import (
     load_config,
     run_benchmark,
     run_one_baseline,
 )
-from pre.signals.rcaeval import RCAEvalAdapter
+from rcaground.signals.rcaeval import RCAEvalAdapter
+
+import bench.baselines.ml_triage  # noqa: F401 — registers B3 with rcaground
 
 FIXTURE_ROOT = Path(__file__).parent / "fixtures" / "rcaeval"
 
@@ -105,7 +106,7 @@ def test_run_benchmark_writes_manifest_and_metrics(tmp_path):
     assert "duration_seconds" in manifest
 
     metrics_text = metrics_path.read_text()
-    assert "run_id,repeat_index,system_variant,baseline,fault_type,n_cases,avg_at_5,errors" in metrics_text
+    assert "run_id,repeat_index,system_variant,baseline,fault_type,n_cases,avg_at_5" in metrics_text
     assert "test_run" in metrics_text
     assert "B1" in metrics_text
 

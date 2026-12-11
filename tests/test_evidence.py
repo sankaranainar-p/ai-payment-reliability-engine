@@ -7,15 +7,14 @@ and that ground-truth service appears in top-5 on fixture cases.
 """
 
 import networkx as nx
-
-from pre.agents.evidence import (
+from rcaground.agents.evidence import (
     EvidenceItem,
     EvidencePack,
     EvidenceRanker,
     RobustScaler,
 )
-from pre.signals.alert_synth import Alert
-from pre.signals.types import FailureCase, LogEvent, MetricSeries, Span
+from rcaground.signals.alert_synth import Alert
+from rcaground.signals.types import FailureCase, LogEvent, MetricSeries, Span
 
 
 def test_robust_z_score_normal():
@@ -125,7 +124,7 @@ def test_evidence_pack_cap_at_40():
         breach_time=1000,
         t0=900,
         detection_delay_seconds=100,
-        payment_sli="latency",
+        sli="latency",
         sli_source="sli_map_exact",
         template_style="prometheus",
         text="Test alert",
@@ -175,7 +174,7 @@ def test_evidence_ranker_kpi_ranking():
         breach_time=1000,
         t0=900,
         detection_delay_seconds=100,
-        payment_sli="latency",
+        sli="latency",
         sli_source="sli_map_exact",
         template_style="prometheus",
         text="CPU alert",
@@ -235,7 +234,7 @@ def test_evidence_ranker_span_ranking():
         breach_time=1000,
         t0=900,
         detection_delay_seconds=100,
-        payment_sli="error_rate",
+        sli="error_rate",
         sli_source="sli_map_exact",
         template_style="prometheus",
         text="Error rate alert",
@@ -283,7 +282,7 @@ def test_evidence_ranker_log_ranking():
         breach_time=1000,
         t0=900,
         detection_delay_seconds=100,
-        payment_sli="error_rate",
+        sli="error_rate",
         sli_source="sli_map_exact",
         template_style="prometheus",
         text="Error alert",
@@ -330,7 +329,7 @@ def test_evidence_ranker_graph_boost():
         breach_time=1000,
         t0=900,
         detection_delay_seconds=100,
-        payment_sli="error_rate",
+        sli="error_rate",
         sli_source="sli_map_exact",
         template_style="prometheus",
         text="Alert",
@@ -397,7 +396,7 @@ def test_evidence_pack_full_rank():
         breach_time=1000,
         t0=900,
         detection_delay_seconds=100,
-        payment_sli="latency",
+        sli="latency",
         sli_source="sli_map_exact",
         template_style="prometheus",
         text="CPU alert",

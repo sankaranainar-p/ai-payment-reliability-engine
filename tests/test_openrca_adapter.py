@@ -25,9 +25,8 @@ from pathlib import Path
 
 import networkx as nx
 import pytest
-
-from pre.signals.openrca import OpenRCABankAdapter, evidence_window
-from pre.signals.types import FailureCase, GroundTruth, LogEvent, Span
+from rcaground.signals.openrca import OpenRCABankAdapter, evidence_window
+from rcaground.signals.types import FailureCase, GroundTruth, LogEvent, Span
 
 FIXTURE_ROOT = Path(__file__).parent / "fixtures" / "openrca_bank"
 

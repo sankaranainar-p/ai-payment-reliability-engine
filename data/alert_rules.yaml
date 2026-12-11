@@ -1,5 +1,6 @@
 # data/alert_rules.yaml — Ordered, versioned rules for
-# pre/signals/alert_synth.py (A5).
+# rcaground.signals.alert_synth (A5), mapping payment SLI names onto
+# rcaground's generic `sli_hint` field.
 #
 # Rules are evaluated against every `svc:metric` key in a FailureCase,
 # for every post-inject_time sample. "First breach" means the EARLIEST
@@ -45,7 +46,7 @@ rules:
   - id: memory_saturation
     metric_pattern: "(?i)(^mem$|memusage|memused|memutil|memmax|memfree|memperc|memory)"
     z_threshold: 3.0
-    payment_sli_hint: availability
+    sli_hint: availability
     templates:
       prometheus: "ALERT MemorySaturation: {service} {metric} at {value:.2f} ({z_score:.1f}σ above baseline) for {duration}s. labels={{service=\"{service}\", severity=\"warning\"}}"
       datadog: "[Triggered] High Memory Usage on {service}: {metric} = {value:.2f} (z={z_score:.1f}) — Monitor {monitor_id}"
@@ -53,7 +54,7 @@ rules:
   - id: cpu_saturation
     metric_pattern: "(?i)(^cpu$|cpuutil|cpuload|cpupercent|cpusystime|cpuusertime)"
     z_threshold: 3.0
-    payment_sli_hint: availability
+    sli_hint: availability
     templates:
       prometheus: "ALERT CPUSaturation: {service} {metric} at {value:.2f} ({z_score:.1f}σ above baseline) for {duration}s. labels={{service=\"{service}\", severity=\"warning\"}}"
       datadog: "[Triggered] High CPU on {service}: {metric} = {value:.2f} (z={z_score:.1f}) — Monitor {monitor_id}"
@@ -61,7 +62,7 @@ rules:
   - id: latency_degradation
     metric_pattern: "(?i)(latency|^mrt$|responsetime|mean.?response)"
     z_threshold: 3.0
-    payment_sli_hint: checkout_latency_p99
+    sli_hint: latency_p99  # payment SLI: checkout_latency_p99
     templates:
       prometheus: "ALERT LatencyDegradation: {service} {metric} at {value:.2f}ms ({z_score:.1f}σ above baseline) for {duration}s. labels={{service=\"{service}\", severity=\"critical\"}}"
       datadog: "[Triggered] Elevated Latency on {service}: {metric} = {value:.2f}ms (z={z_score:.1f}) — Monitor {monitor_id}"
@@ -69,7 +70,7 @@ rules:
   - id: error_rate_spike
     metric_pattern: "(?i)(error|errorcount|^sr$)"
     z_threshold: 2.5
-    payment_sli_hint: authorisation_success_rate
+    sli_hint: success_rate  # payment SLI: authorisation_success_rate
     templates:
       prometheus: "ALERT ErrorRateSpike: {service} {metric} at {value:.2f} ({z_score:.1f}σ above baseline) for {duration}s. labels={{service=\"{service}\", severity=\"critical\"}}"
       datadog: "[Triggered] Error Rate Spike on {service}: {metric} = {value:.2f} (z={z_score:.1f}) — Monitor {monitor_id}"
@@ -77,7 +78,7 @@ rules:
   - id: disk_pressure
     metric_pattern: "(?i)(diskio|disk.?space|disk.?i.?o|fsavailable|fsused)"
     z_threshold: 3.0
-    payment_sli_hint: availability
+    sli_hint: availability
     templates:
       prometheus: "ALERT DiskPressure: {service} {metric} at {value:.2f} ({z_score:.1f}σ above baseline) for {duration}s. labels={{service=\"{service}\", severity=\"warning\"}}"
       datadog: "[Triggered] Disk Pressure on {service}: {metric} = {value:.2f} (z={z_score:.1f}) — Monitor {monitor_id}"
@@ -85,7 +86,7 @@ rules:
   - id: socket_saturation
     metric_pattern: "(?i)(^socket$|neterr|netdrop)"
     z_threshold: 3.0
-    payment_sli_hint: queue_lag
+    sli_hint: queue_lag
     templates:
       prometheus: "ALERT SocketSaturation: {service} {metric} at {value:.2f} ({z_score:.1f}σ above baseline) for {duration}s. labels={{service=\"{service}\", severity=\"warning\"}}"
       datadog: "[Triggered] Socket Saturation on {service}: {metric} = {value:.2f} (z={z_score:.1f}) — Monitor {monitor_id}"
@@ -98,7 +99,7 @@ rules:
     # specific" in practice (they get first refusal on every metric).
     metric_pattern: ".*"
     z_threshold: 4.0
-    payment_sli_hint: availability
+    sli_hint: availability
     templates:
       prometheus: "ALERT AnomalyDetected: {service} {metric} at {value:.2f} ({z_score:.1f}σ above baseline) for {duration}s. labels={{service=\"{service}\", severity=\"info\"}}"
       datadog: "[Triggered] Anomaly on {service}: {metric} = {value:.2f} (z={z_score:.1f}) — Monitor {monitor_id}"

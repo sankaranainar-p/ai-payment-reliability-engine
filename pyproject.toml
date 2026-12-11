@@ -10,7 +10,7 @@ readme = "README.md"
 license = { text = "Apache-2.0" }
 requires-python = ">=3.11"
 authors = [
-  { name = "Sankaranainar Paramasivan" },
+  { name = "Sankaranainar Parmasivan" },
 ]
 keywords = ["aiops", "payment-reliability", "root-cause-analysis", "faithfulness", "benchmark"]
 dependencies = [
@@ -24,6 +24,7 @@ dependencies = [
   "python-dotenv>=1.0.0",
   "python-json-logger>=2.0.7",
   "PyYAML>=6.0.1",
+  "rcaground>=0.1.2",
   "scikit-learn==1.6.1",
   "starlette==0.38.1",
   "uvicorn>=0.30.0",

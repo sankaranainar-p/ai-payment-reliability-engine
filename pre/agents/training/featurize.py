@@ -24,11 +24,11 @@ a held-out system) and TF-IDF over the rendered alert string.
 from __future__ import annotations
 
 import numpy as np
+from rcaground.agents.evidence import EvidencePack
+from rcaground.signals.alert_synth import _RULES, Alert
+from rcaground.signals.types import FailureCase
 
-from pre.agents.evidence import EvidencePack
 from pre.agents.triage import KPIFeatures
-from pre.signals.alert_synth import _RULES, Alert
-from pre.signals.types import FailureCase
 
 # --------------------------------------------------------------------------- #
 # Shared: coarse metric family from a metric key / evidence id
@@ -74,7 +74,7 @@ ALERT_FEATURE_NAMES: list[str] = (
 def featurize_alert(case: FailureCase, alert: Alert) -> np.ndarray:
     rule = alert.rule_id if (alert.rule_id and not alert.silent) else "SILENT"
     rule_oh = [1.0 if rule == r else 0.0 for r in RULE_VOCAB]
-    sli_oh = KPIFeatures.sli_embedding(alert.payment_sli).astype(float).tolist()
+    sli_oh = KPIFeatures.sli_embedding(alert.sli).astype(float).tolist()
     kpi = [
         float(KPIFeatures.breach_magnitude(alert, case)),
         float(KPIFeatures.slope_60s(case, alert.metric_key)),

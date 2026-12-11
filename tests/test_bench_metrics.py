@@ -8,8 +8,7 @@ from __future__ import annotations
 import math
 
 import pytest
-
-from bench.metrics import (
+from rcaground.bench.metrics import (
     accuracy_at_k,
     average_at_k,
     brier_score,
@@ -179,28 +178,28 @@ def test_faithfulness_empty_citations_raises():
 # ---------------------------------------------------------------------------
 
 def test_coverage_at_tau_all_pass():
-    from bench.metrics import coverage_at_tau
+    from rcaground.bench.metrics import coverage_at_tau
 
     posteriors = [0.5, 0.6, 0.7, 0.8, 0.9]
     assert coverage_at_tau(posteriors, 0.0) == 1.0
 
 
 def test_coverage_at_tau_none_pass():
-    from bench.metrics import coverage_at_tau
+    from rcaground.bench.metrics import coverage_at_tau
 
     posteriors = [0.1, 0.2, 0.3, 0.4, 0.5]
     assert coverage_at_tau(posteriors, 1.0) == 0.0
 
 
 def test_coverage_at_tau_partial():
-    from bench.metrics import coverage_at_tau
+    from rcaground.bench.metrics import coverage_at_tau
 
     posteriors = [0.1, 0.3, 0.5, 0.7, 0.9]
     assert coverage_at_tau(posteriors, 0.5) == 0.6  # 3 out of 5 >= 0.5
 
 
 def test_precision_at_tau_all_correct():
-    from bench.metrics import precision_at_tau
+    from rcaground.bench.metrics import precision_at_tau
 
     y_true = ["a", "b", "c"]
     y_pred = ["a", "b", "c"]
@@ -209,7 +208,7 @@ def test_precision_at_tau_all_correct():
 
 
 def test_precision_at_tau_partial_correct():
-    from bench.metrics import precision_at_tau
+    from rcaground.bench.metrics import precision_at_tau
 
     y_true = ["a", "b", "c"]
     y_pred = ["a", "x", "c"]
@@ -219,7 +218,7 @@ def test_precision_at_tau_partial_correct():
 
 
 def test_precision_at_tau_filtered():
-    from bench.metrics import precision_at_tau
+    from rcaground.bench.metrics import precision_at_tau
 
     y_true = ["a", "b", "c", "d"]
     y_pred = ["a", "x", "c", "y"]
@@ -229,7 +228,7 @@ def test_precision_at_tau_filtered():
 
 
 def test_precision_at_tau_no_predictions():
-    from bench.metrics import precision_at_tau
+    from rcaground.bench.metrics import precision_at_tau
 
     y_true = ["a", "b"]
     y_pred = ["x", "y"]
@@ -239,7 +238,7 @@ def test_precision_at_tau_no_predictions():
 
 
 def test_coverage_at_tau_empty_raises():
-    from bench.metrics import coverage_at_tau
+    from rcaground.bench.metrics import coverage_at_tau
 
     with pytest.raises(ValueError):
         coverage_at_tau([], 0.5)

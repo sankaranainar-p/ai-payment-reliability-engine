@@ -43,7 +43,7 @@ from tools.train_triage_model import (  # noqa: E402
     fit_calibrate,
     load_rcaeval,
 )
-from pre.signals.rcaeval import RCAEvalAdapter  # noqa: E402
+from rcaground.signals.rcaeval import RCAEvalAdapter  # noqa: E402
 
 TAUS = np.linspace(0.1, 0.95, 50)
 

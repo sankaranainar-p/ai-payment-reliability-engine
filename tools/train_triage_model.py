@@ -36,12 +36,15 @@ from pathlib import Path
 import joblib
 import numpy as np
 import pandas as pd
+from rcaground.agents.evidence import EvidenceRanker
+from rcaground.audit.ledger import StepOutcome
+from rcaground.signals.alert_synth import synthesize_alert
+from rcaground.signals.rcaeval import RCAEvalAdapter
 from sklearn.isotonic import IsotonicRegression
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 
-from pre.agents.evidence import EvidenceRanker
 from pre.agents.training.featurize import (
     ALERT_FEATURE_NAMES,
     FEATURE_NAMES,
@@ -56,10 +59,7 @@ from pre.agents.training.metrics import (
     precision_recall_vs_tau,
     reliability_curve,
 )
-from pre.audit.ledger import StepOutcome
 from pre.classifier.taxonomy import all_categories
-from pre.signals.alert_synth import synthesize_alert
-from pre.signals.rcaeval import RCAEvalAdapter
 
 try:
     import matplotlib
@@ -547,7 +547,7 @@ def main():
     bank = None
     if args.openrca_root:
         try:
-            from pre.signals.openrca import OpenRCABankAdapter
+            from rcaground.signals.openrca import OpenRCABankAdapter
 
             bdf = _cached_features(
                 cache_dir, "openrca_bank",

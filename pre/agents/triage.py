@@ -20,14 +20,14 @@ from typing import Optional
 
 import joblib
 import numpy as np
+from rcaground.signals.alert_synth import Alert
+from rcaground.signals.types import FailureCase
 from sklearn.isotonic import IsotonicRegression
 from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import StandardScaler
 
 from pre.classifier.llm import classify_with_llm
 from pre.classifier.taxonomy import all_categories
-from pre.signals.alert_synth import Alert
-from pre.signals.types import FailureCase
 
 
 @dataclass(frozen=True)
@@ -176,7 +176,7 @@ class TriageModel:
 
         return TriageResult(
             fault_class=final_class,
-            sli=alert.payment_sli,
+            sli=alert.sli,
             severity=severity,
             posterior=max_posterior,
             abstain=abstain,
@@ -187,7 +187,7 @@ class TriageModel:
         if not self.ml_model or not self.scaler:
             return (0.0, "unknown")
 
-        sli_vec = KPIFeatures.sli_embedding(alert.payment_sli)
+        sli_vec = KPIFeatures.sli_embedding(alert.sli)
         features = np.array(
             [
                 [
@@ -275,21 +275,73 @@ class TriageModel:
 
     @classmethod
     def load(cls, path: str | Path) -> "TriageModel":
-        """Load model from disk."""
+        """Load persisted calibrated triage model and tau from disk.
+
+        Supports both `TriageModel.save()` artifacts (`ml_model` / `abstention_tau`)
+        and `tools/train_triage_model.py` artifacts (`lr` / `tau`).
+        """
+        path = Path(path)
+        if not path.is_file():
+            raise FileNotFoundError(
+                f"Persisted calibrated triage model not found at '{path}'. "
+                "Run `python tools/train_triage_model.py` to train and persist a calibrated model and tau."
+            )
         data = joblib.load(path)
+        if not isinstance(data, dict):
+            raise ValueError(f"Invalid triage model artifact at '{path}': expected dict, got {type(data).__name__}")
+
+        tau = data.get("abstention_tau") if "abstention_tau" in data else data.get("tau")
+        if tau is None:
+            raise ValueError(
+                f"Persisted triage model at '{path}' is missing calibrated threshold ('abstention_tau' or 'tau')."
+            )
+
+        ml_model = data.get("ml_model") if "ml_model" in data else data.get("lr")
         return cls(
-            ml_model=data["ml_model"],
-            scaler=data["scaler"],
-            isotonic=data["isotonic"],
-            llm_reliability=data["llm_reliability"],
-            abstention_tau=data["abstention_tau"],
+            ml_model=ml_model,
+            scaler=data.get("scaler"),
+            isotonic=data.get("isotonic"),
+            llm_reliability=data.get("llm_reliability") or {},
+            abstention_tau=float(tau),
         )
 
 
-def get_triage_model(model_path: str | Path = "models/triage_model.joblib") -> TriageModel:
-    """Get or load the triage model."""
-    model_path = Path(model_path)
-    if model_path.exists():
-        return TriageModel.load(model_path)
-    # Return default untrained model (would be replaced with proper training)
-    return TriageModel(abstention_tau=0.5)
+DEFAULT_TRIAGE_MODEL_PATHS: tuple[Path, ...] = (
+    Path("models/triage_multisystem.joblib"),
+    Path("models/triage_model.joblib"),
+)
+
+_CACHED_TRIAGE_MODEL: Optional[TriageModel] = None
+
+
+def reset_triage_model_cache() -> None:
+    """Clear the lazily loaded triage model cache (for tests)."""
+    global _CACHED_TRIAGE_MODEL
+    _CACHED_TRIAGE_MODEL = None
+
+
+def get_triage_model(model_path: str | Path | None = None) -> TriageModel:
+    """Lazily load the persisted calibrated triage model and tau on demand.
+
+    Does not run at API startup so `/health` and non-triage endpoints remain
+    available without the artifact. Raises FileNotFoundError when called
+    without a persisted calibrated artifact, rather than silently falling back
+    to an untrained model or default tau.
+    """
+    global _CACHED_TRIAGE_MODEL
+    if model_path is None and _CACHED_TRIAGE_MODEL is not None:
+        return _CACHED_TRIAGE_MODEL
+
+    candidates = (Path(model_path),) if model_path is not None else DEFAULT_TRIAGE_MODEL_PATHS
+    for candidate in candidates:
+        if candidate.is_file():
+            loaded = TriageModel.load(candidate)
+            if model_path is None:
+                _CACHED_TRIAGE_MODEL = loaded
+            return loaded
+
+    searched = ", ".join(str(p) for p in candidates)
+    raise FileNotFoundError(
+        f"No persisted calibrated triage model found (searched: {searched}). "
+        "Run `python tools/train_triage_model.py` to train and persist a calibrated model and tau."
+    )

@@ -25,7 +25,7 @@ test:
 	pytest
 
 smoke-bench:
-	$(PYTHON) -m bench.run_benchmark --config bench/configs/re1_ob_smoke.yaml
+	$(PYTHON) -m rcaground.bench.run_benchmark --config bench/configs/re1_ob_smoke.yaml
 
 frontend:
 	cd frontend && npm run lint && npm test && npm run build

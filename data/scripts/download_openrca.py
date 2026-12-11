@@ -55,10 +55,10 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 
 import pandas as pd
-import pytz
+from zoneinfo import ZoneInfo
 
 HF_BASE = "https://huggingface.co/datasets/cdreetz/OpenRCA/resolve/main"
-SHANGHAI = pytz.timezone("Asia/Shanghai")
+SHANGHAI = ZoneInfo("Asia/Shanghai")
 
 DEFAULT_OUT_DIR = Path(__file__).parent.parent / "openrca"
 

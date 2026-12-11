@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import sys
 from pathlib import Path
+from typing import Any
 
 import joblib
 import numpy as np
@@ -25,8 +26,11 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 
+plt: Any
 try:
-    import matplotlib.pyplot as plt
+    import matplotlib.pyplot as _plt
+
+    plt = _plt
 except ImportError:
     plt = None
 
@@ -377,32 +381,32 @@ def train_triage(
         recall_values.append(recall)
         abstain_rates.append(abstain_rate)
 
-    precision_values = np.array(precision_values)
-    recall_values = np.array(recall_values)
-    abstain_rates = np.array(abstain_rates)
+    precision_arr = np.array(precision_values)
+    recall_arr = np.array(recall_values)
+    abstain_arr = np.array(abstain_rates)
 
     # Find tau closest to 95% precision
-    valid_mask = precision_values > 0
+    valid_mask = precision_arr > 0
     if valid_mask.sum() > 0:
-        target_idx = np.argmin(np.abs(precision_values[valid_mask] - 0.95))
+        target_idx = np.argmin(np.abs(precision_arr[valid_mask] - 0.95))
         target_tau_idx = np.where(valid_mask)[0][target_idx]
         target_tau = tau_values[target_tau_idx]
-        target_precision = precision_values[target_tau_idx]
+        target_precision = precision_arr[target_tau_idx]
     else:
         target_tau = 0.5
         target_precision = 0.0
 
     print(f"  Best tau for 95% precision: {target_tau:.3f}")
     print(f"  Actual precision at tau: {target_precision:.3f}")
-    print(f"  Recall at tau: {recall_values[target_tau_idx]:.3f}")
-    print(f"  Abstain rate at tau: {abstain_rates[target_tau_idx]:.3f}")
+    print(f"  Recall at tau: {recall_arr[target_tau_idx]:.3f}")
+    print(f"  Abstain rate at tau: {abstain_arr[target_tau_idx]:.3f}")
 
     # Save precision-vs-tau curve to CSV
     curve_df = pd.DataFrame({
         'tau': tau_values,
-        'precision': precision_values,
-        'recall': recall_values,
-        'abstain_rate': abstain_rates,
+        'precision': precision_arr,
+        'recall': recall_arr,
+        'abstain_rate': abstain_arr,
     })
     curve_path = report_dir / 'a7_precision_vs_tau.csv'
     curve_df.to_csv(curve_path, index=False)
@@ -413,7 +417,7 @@ def train_triage(
         fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 5))
 
         # Precision vs tau
-        ax1.plot(tau_values, precision_values, 'b-', linewidth=2, label='Precision')
+        ax1.plot(tau_values, precision_arr, 'b-', linewidth=2, label='Precision')
         ax1.axhline(y=0.95, color='g', linestyle='--', label='95% target')
         ax1.axvline(x=target_tau, color='r', linestyle='--', label=f'Selected tau={target_tau:.3f}')
         ax1.set_xlabel('Tau (confidence threshold)')
@@ -423,8 +427,8 @@ def train_triage(
         ax1.grid(True, alpha=0.3)
 
         # Recall vs abstain rate
-        ax2.plot(tau_values, recall_values, 'g-', linewidth=2, label='Recall')
-        ax2.plot(tau_values, 1 - abstain_rates, 'b-', linewidth=2, label='Confident Rate')
+        ax2.plot(tau_values, recall_arr, 'g-', linewidth=2, label='Recall')
+        ax2.plot(tau_values, 1 - abstain_arr, 'b-', linewidth=2, label='Confident Rate')
         ax2.axvline(x=target_tau, color='r', linestyle='--', label=f'Selected tau={target_tau:.3f}')
         ax2.set_xlabel('Tau (confidence threshold)')
         ax2.set_ylabel('Rate')
