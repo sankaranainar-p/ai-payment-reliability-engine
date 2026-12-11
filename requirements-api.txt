@@ -2,7 +2,7 @@
 # For the full benchmark/faithfulness reproducibility environment, use requirements.txt.
 aiosqlite==0.22.1
 fastapi==0.114.2
-httpx==0.27.0
+httpx==0.29.0
 joblib==1.6.0
 numpy==2.4.6
 pydantic==2.13.4
