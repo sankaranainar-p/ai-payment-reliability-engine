@@ -6,7 +6,7 @@
 # byte-for-byte (verified 2026-09-14, Task 0.5 reproducibility gate); the numpy/joblib/networkx
 # pins previously here (2.0.2/1.5.3/3.2.1) did not match the environment that generated it.
 numpy==2.4.6
-pandas==2.3.3
+pandas==3.1.2
 scikit-learn==1.6.1
 networkx==3.6.1
 joblib==1.6.0

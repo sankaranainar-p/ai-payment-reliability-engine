@@ -34,7 +34,7 @@ dependencies = [
 bench = [
   "matplotlib>=3.9.0",
   "networkx>=3.4.0",
-  "pandas>=2.2.0,<3",
+  "pandas>=2.2.0,<4",
   "pyarrow>=18.0.0",
 ]
 nli = [
