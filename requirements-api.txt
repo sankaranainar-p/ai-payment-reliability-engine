@@ -1,7 +1,7 @@
 # Lightweight runtime dependencies for the FastAPI service (used by render.yaml).
 # For the full benchmark/faithfulness reproducibility environment, use requirements.txt.
 aiosqlite==0.22.1
-fastapi==0.114.2
+fastapi==0.165.2
 httpx==0.27.0
 joblib==1.6.0
 numpy==2.4.6
