@@ -38,7 +38,7 @@ pytest-asyncio==1.2.0
 hypothesis==6.141.1
 
 # Server (for demo/API)
-fastapi==0.114.2
+fastapi==0.165.2
 starlette==0.38.1
 uvicorn==0.30.1
 aiosqlite==0.22.1
