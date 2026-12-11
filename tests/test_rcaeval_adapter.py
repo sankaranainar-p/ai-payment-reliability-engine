@@ -20,9 +20,8 @@ from pathlib import Path
 
 import networkx as nx
 import pytest
-
-from pre.signals.rcaeval import RCAEvalAdapter
-from pre.signals.types import FailureCase, GroundTruth, LogEvent, MetricSeries, Span
+from rcaground.signals.rcaeval import RCAEvalAdapter
+from rcaground.signals.types import FailureCase, GroundTruth, LogEvent, MetricSeries, Span
 
 FIXTURE_ROOT = Path(__file__).parent / "fixtures" / "rcaeval"
 

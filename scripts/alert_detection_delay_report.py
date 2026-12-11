@@ -25,9 +25,9 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(REPO_ROOT))
 
-from pre.signals.alert_synth import synthesize_alerts_summary  # noqa: E402
-from pre.signals.openrca import OpenRCABankAdapter  # noqa: E402
-from pre.signals.rcaeval import RCAEvalAdapter  # noqa: E402
+from rcaground.signals.alert_synth import synthesize_alerts_summary  # noqa: E402
+from rcaground.signals.openrca import OpenRCABankAdapter  # noqa: E402
+from rcaground.signals.rcaeval import RCAEvalAdapter  # noqa: E402
 
 
 def _percentile(sorted_values: list[int], pct: float) -> float:

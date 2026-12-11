@@ -23,8 +23,7 @@ from pathlib import Path
 
 import pandas as pd
 import pytest
-
-from bench.baselines.openrca_agent import (
+from rcaground.bench.baselines.openrca_agent import (
     _parse_record_block,
     evaluate,
     score_predictions,

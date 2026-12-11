@@ -6,11 +6,11 @@ and metrics computation.
 """
 
 import pytest
+from rcaground.bench.metrics import coverage_at_tau, precision_at_tau
+from rcaground.signals.alert_synth import Alert
+from rcaground.signals.types import FailureCase, MetricSeries
 
-from bench.metrics import coverage_at_tau, precision_at_tau
-from pre.agents.triage import KPIFeatures, TriageModel, TriageResult
-from pre.signals.alert_synth import Alert
-from pre.signals.types import FailureCase, MetricSeries
+from pre.agents.triage import KPIFeatures, TriageModel, TriageResult, get_triage_model
 
 
 def test_triage_result_creation():
@@ -57,7 +57,7 @@ def test_kpi_breach_magnitude():
         breach_time=1000,
         t0=900,
         detection_delay_seconds=100,
-        payment_sli="latency",
+        sli="latency",
         sli_source="sli_map_exact",
         template_style="prometheus",
         text="CPU saturation alert",
@@ -93,7 +93,7 @@ def test_kpi_co_breaching_services():
         breach_time=1000,
         t0=900,
         detection_delay_seconds=100,
-        payment_sli="latency",
+        sli="latency",
         sli_source="sli_map_exact",
         template_style="prometheus",
         text="CPU saturation alert",
@@ -198,3 +198,31 @@ def test_triage_model_save_load(tmp_path):
     loaded = TriageModel.load(path)
 
     assert loaded.abstention_tau == 0.75
+
+
+def test_triage_model_load_train_triage_schema(tmp_path):
+    """Test loading artifacts written by tools/train_triage_model.py (`lr`/`tau` keys)."""
+    import joblib
+
+    path = tmp_path / "triage_multisystem.joblib"
+    joblib.dump({"lr": None, "scaler": None, "isotonic": None, "tau": 0.7418}, path)
+
+    loaded = get_triage_model(path)
+    assert loaded.abstention_tau == pytest.approx(0.7418)
+
+
+def test_get_triage_model_raises_when_missing(tmp_path):
+    """Missing persisted model must raise FileNotFoundError instead of defaulting tau."""
+    with pytest.raises(FileNotFoundError, match="train_triage_model.py"):
+        get_triage_model(tmp_path / "does_not_exist.joblib")
+
+
+def test_triage_model_load_raises_when_tau_missing(tmp_path):
+    """Artifact without calibrated tau must fail loudly."""
+    import joblib
+
+    path = tmp_path / "bad_model.joblib"
+    joblib.dump({"ml_model": None, "scaler": None, "isotonic": None}, path)
+
+    with pytest.raises(ValueError, match="missing calibrated threshold"):
+        TriageModel.load(path)

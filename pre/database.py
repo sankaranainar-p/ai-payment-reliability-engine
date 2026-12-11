@@ -95,7 +95,7 @@ async def get_incidents(limit: int = 50) -> list[dict[str, Any]]:
         ) as cursor:
             rows = await cursor.fetchall()
     # Reverse so oldest is first (matches previous list behaviour)
-    return [json.loads(row["full_json"]) for row in reversed(rows)]
+    return [json.loads(row["full_json"]) for row in reversed(list(rows))]
 
 
 async def get_stats() -> dict[str, Any]:
@@ -104,7 +104,8 @@ async def get_stats() -> dict[str, Any]:
         db.row_factory = aiosqlite.Row
 
         async with db.execute("SELECT COUNT(*) AS total FROM incidents") as cur:
-            total = (await cur.fetchone())["total"]
+            total_row = await cur.fetchone()
+            total = total_row["total"] if total_row else 0
 
         if total == 0:
             return {"total": 0}
@@ -112,7 +113,8 @@ async def get_stats() -> dict[str, Any]:
         async with db.execute(
             "SELECT COUNT(*) AS n FROM incidents WHERE verification_status = 'resolved'"
         ) as cur:
-            resolved = (await cur.fetchone())["n"]
+            res_row = await cur.fetchone()
+            resolved = res_row["n"] if res_row else 0
 
         async with db.execute(
             "SELECT category, COUNT(*) AS n FROM incidents GROUP BY category"

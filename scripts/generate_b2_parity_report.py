@@ -52,9 +52,9 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    from bench.baselines.rcaeval_baseline import rank as b2_rank
-    from bench.metrics import average_at_k
-    from pre.signals.rcaeval import RCAEvalAdapter
+    from rcaground.bench.baselines.rcaeval_baseline import rank as b2_rank
+    from rcaground.bench.metrics import average_at_k
+    from rcaground.signals.rcaeval import RCAEvalAdapter
 
     root = args.re2tt_dir.parent
     adapter = RCAEvalAdapter(root, "RE2-TT")

@@ -58,9 +58,9 @@ pytest.importorskip(
     reason="RCAEval.e2e not importable (RCAEval[default] extras, Python 3.12/3.14 required — see CONVERSION.md)",
 )
 
-from bench.baselines.rcaeval_baseline import rank as b2_rank  # noqa: E402
-from bench.metrics import average_at_k  # noqa: E402
-from pre.signals.rcaeval import RCAEvalAdapter  # noqa: E402
+from rcaground.bench.baselines.rcaeval_baseline import rank as b2_rank  # noqa: E402
+from rcaground.bench.metrics import average_at_k  # noqa: E402
+from rcaground.signals.rcaeval import RCAEvalAdapter  # noqa: E402
 
 _DEFAULT_RE2TT_DIR = Path(__file__).parent.parent / "data" / "rcaeval" / "RE2-TT"
 _RE2TT_DIR = Path(os.environ.get("RCAEVAL_RE2TT_DIR", _DEFAULT_RE2TT_DIR))

@@ -16,8 +16,10 @@ from __future__ import annotations
 
 import statistics
 
+from rcaground.bench.baselines import register_baseline
+from rcaground.signals.types import FailureCase
+
 from pre.classifier.model import get_classifier
-from pre.signals.types import FailureCase
 
 
 def _service_of(metric_key: str) -> str:
@@ -68,3 +70,7 @@ def rank(case: FailureCase, inject_time: int | None = None) -> list[str]:
 
     scored.sort(key=lambda item: item[1], reverse=True)
     return [service for service, _confidence in scored]
+
+
+# Register payment-domain B3 baseline with rcaground's benchmark registry.
+register_baseline("B3", rank)

@@ -7,8 +7,7 @@ and p99 latencies. Graphviz export and path-finding helpers are tested.
 
 
 import pytest
-
-from pre.graph.builder import (
+from rcaground.graph.builder import (
     build_weighted_graph,
     downstream,
     load_topology_yaml,
@@ -16,7 +15,7 @@ from pre.graph.builder import (
     to_graphviz,
     upstream,
 )
-from pre.signals.types import Span
+from rcaground.signals.types import Span
 
 
 def test_build_weighted_graph_single_edge():

@@ -8,8 +8,8 @@ import os
 
 import pytest
 from httpx import ASGITransport, AsyncClient
+from rcaground.audit.manifest import get_git_info
 
-from pre.audit.manifest import get_git_info
 from pre.main import _cors_origins, app
 
 os.environ.setdefault("VERIFY_WAIT_SECONDS", "0")
@@ -80,3 +80,25 @@ def test_get_git_info_returns_real_commit() -> None:
     assert commit != "unknown_commit"
     assert len(commit) == 40
     assert branch != "unknown_branch"
+
+
+@pytest.mark.asyncio
+async def test_health_starts_without_triage_artifact_and_triage_raises(monkeypatch, tmp_path) -> None:
+    """API and /health must start without a persisted triage model; calling triage raises."""
+    from pre.agents.triage import get_triage_model, reset_triage_model_cache
+
+    reset_triage_model_cache()
+    monkeypatch.setattr(
+        "pre.agents.triage.DEFAULT_TRIAGE_MODEL_PATHS",
+        (tmp_path / "missing_triage.joblib",),
+    )
+
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        async with app.router.lifespan_context(app):
+            resp = await client.get("/health")
+            assert resp.status_code == 200
+            assert resp.json()["status"] == "ok"
+
+    with pytest.raises(FileNotFoundError, match="train_triage_model.py"):
+        get_triage_model()

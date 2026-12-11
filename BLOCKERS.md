@@ -1,102 +1,55 @@
 # Implementation Blockers & Open Items
 
-## Status Overview
+*Audited against the current codebase.*
 
-### A7 (Calibrated Triage Agent) — TRAINING PIPELINE SHIPPED; LIVE RUNTIME WIRING OPEN
+## Open Technical Items
 
-**Status**: Training, isotonic calibration, and nested-CV threshold selection are implemented in `pre/agents/training/train_triage.py`, `tools/train_triage_model.py`, and `bench/experiments/nested_cv_threshold.py` (reports in `docs/a7_multisystem_training_report.md`). However, the runtime class `pre/agents/triage.py` still defaults to an untuned `abstention_tau = 0.65` and a placeholder `_ml_predict()` when no fitted model artifact is loaded.
+### 1. A7 Calibrated Triage Artifact Not Committed (`pre/agents/triage.py`, `models/`)
 
-**What remains**:
-1. Load persisted calibrated triage artifacts cleanly in `pre/agents/triage.py` (or fail explicitly if unloaded).
-2. Wire LLM reliability weights from validation runs into the runtime ensemble.
+- **Current state**: Training, isotonic calibration, and nested-CV threshold selection are implemented in `pre/agents/training/train_triage.py`, `tools/train_triage_model.py`, and `bench/experiments/nested_cv_threshold.py` (reports committed under `docs/a7_multisystem_*`).
+- `pre/agents/triage.py` now runs real scaler/logistic-regression/isotonic inference when a fitted model is loaded, and `get_triage_model()` loads persisted `models/triage_multisystem.joblib` or `models/triage_model.joblib` — raising `FileNotFoundError` if neither is present (no silent default `tau`).
+- **What is missing**: Only `models/ml_classifier_v1.joblib` (the live service TF-IDF + LinearSVC classifier) is committed under `models/`; no persisted calibrated `triage_multisystem.joblib` is shipped, and `llm_reliability` weights are not yet populated from validation runs.
 
----
+### 2. A11 Orchestrator Live End-to-End Validation (`pre/agents/orchestrator.py`, `pre/llm/client.py`)
 
-### A9 (Faithfulness Checker) — RESOLVED IN `bench/faithfulness.py`
+- **Current state**: `Orchestrator`, disk-cached `LLMClient` (Ollama + vLLM HTTP backends), and `Ledger` are implemented and unit-tested (`tests/test_orchestrator.py`, `tests/test_llm_client.py`).
+- **What is missing**:
+  - Live vLLM handshake and token-count field validation have not been run against a live vLLM server (`vllm` remains commented out in `requirements.txt`).
+  - Full live end-to-end replay (alert → triage → RCA → evidence → propose → policy verify) has not been executed and ledger-diffed in cache-replay mode.
 
-**Status**: Implemented and tested (`tests/test_faithfulness.py`). Both stage-2 judge backends are live in `bench/faithfulness.py`:
-- **Primary chat-model judge**: `ollama:qwen3.8:27b` (family-separated from the `llama3.1` RCA generator) with truncation detection and 3x-budget retry.
-- **NLI cross-encoder comparison backend**: `cross-encoder/nli-deberta-v3-base` via `sentence-transformers==3.0.1` (pinned in `requirements.txt`).
-- Canonical study outputs are committed under `docs/faithfulness/` (RE1-OB) and `docs/faithfulness_task1.4/` (RE2-TT) and tracked in `manifest.sha256`.
+### 3. Online Evaluation Runs & A13 Testbed Executor (`pre/execute/flagd.py`, `PROTOCOL.md` RQ4/RQ5)
 
-**Remaining item**: Human-rating consensus study (`docs/human_rating_rubric.md`, `bench/build_rating_harness.py`) is still pending human ratings (74 combined production claims vs. N=88 pre-registration target).
+- **Current state**:
+  - Live verification in `pre/verification.py` and `pre/monitor.py` is wired to `pre/telemetry/metrics_client.py` (`PrometheusMetricsClient` when `PROM_URL` is set; `UnconfiguredMetricsClient` returning `status="unverified"` when unset).
+  - `pre/execute/flagd.py` references `pre.execute._kubectl` and `pre.execute.{ExecutionResult, ExecutorError, _now}`, which are not committed in this repository, and `pre.verify.kpi_verifier` (used when `A13_VERIFY_SLI` is set) is not committed in this repository.
+- **What is missing**: No completed online evaluation run yet satisfies `PROTOCOL.md` stopping rules for RQ4/RQ5.
 
----
+### 4. A9 Human-Rating Collection (`docs/human_rating_rubric.md`, `rcaground.bench.build_rating_harness`)
 
-### A11 (Orchestrator) — LIVE CALLS NEVER TESTED
-
-**Issue**: LLM client and orchestrator are scaffolded with working test coverage, but the end-to-end pipeline has never been run.
-
-**What exists**:
-- `pre/llm/client.py` with HTTP calls to Ollama and vLLM
-- Disk cache layer (works, tested)
-- `pre/agents/orchestrator.py` with step execution
-- No-live-calls mode for replaying from cache (works)
-
-**What's missing**:
-1. **Live call validation**:
-   - No Ollama or vLLM instance was brought up to test HTTP handshake
-   - Field names assumed: `eval_count` (Ollama), `completion_tokens` (vLLM) — unverified
-   - Token counting logic never validated against real responses
-
-2. **End-to-end pipeline**:
-   - No actual pipeline steps wired together (alert → triage → RCA → evidence → actions)
-   - Orchestrator tested with mock steps only
-   - Never run full flow on a real FailureCase fixture
-
-3. **Reproducibility claim**:
-   - Cache reproducibility: verified (identical cache hits work)
-   - Pipeline reproducibility: unverified (no two full runs compared)
-
-**Current state**:
-- `_call_ollama()` and `_call_vllm()` have real HTTP code but no live testing
-- `Orchestrator.run()` works with mock steps, never with real steps
-- vllm SDK not in requirements (just commented as "needs validation")
-
-**To fix**:
-1. Spin up Ollama or vLLM instance
-2. Call it from LLM client, verify response field names
-3. Wire together all pipeline steps (synthesize alert → triage → RCA → evidence → actions)
-4. Run full pipeline on RCAEval fixture once with live calls
-5. Run same fixture again in no-live-calls mode
-6. Diff ledgers to verify reproducibility
-
-**Blocking**: Phase 3 cannot deploy the orchestrator for production until live calls are validated.
+- **Current state**: Both stage-2 faithfulness judges are implemented and tested (chat-model judge `ollama:qwen3.8:27b` + NLI comparison judge `cross-encoder/nli-deberta-v3-base`), with canonical studies committed in `docs/faithfulness/` (RE1-OB) and `docs/faithfulness_task1.4/` (RE2-TT).
+- **What is missing**: Human ratings have not yet been collected to compute Cohen's κ against the chat judge (74 combined production claims vs. N=88 pre-registration target).
 
 ---
 
-## Paper Write-Up: V-B/VI-B Need Reframing Around Task 1.2 (tracked 2026-09-15, not yet drafted)
+## Paper Write-Up: V-B/VI-B Need Reframing Around Task 1.2
 
-**Issue**: V-B and VI-B (sections not in this repo — manuscript lives elsewhere) report the
-in-sample threshold result from `tools/train_triage_model.py`: validation ECE 0.000,
-precision 0.867. That number is leak-inflated — the isotonic calibrator and the tau sweep
-both see the same validation split. Task 1.2's nested-CV rerun
-(`bench/experiments/nested_cv_threshold.py`, commit `b85ada7f`, tracked in `manifest.sha256`)
-establishes the honest out-of-sample numbers.
-
-**What changes**:
-- **V-B**: replace the in-sample result with the OOF operating point —
-  tau\*=0.7418, precision=0.8684, recall=0.1213, coverage=13.97%. Flag explicitly that
-  0.8684 lands close to the old 0.867 by coincidence — precision looks stable but
-  recall/coverage did not; don't let the similar number imply nothing changed.
-- **VI-B**: the current discussion likely reads as "precision holds near target." Needs to
-  state instead: the one-time test-split check of this operating point produced 1/2
-  correct (Wilson 95% CI [0.0945, 0.9055] — not statistically meaningful at n=2), so the
-  0.95 target precision claim is neither confirmed nor refuted at deployment scale, and
-  usable coverage tops out around 14%. This is Sprint 1's headline negative result, not a
-  footnote.
-
-**Status**: recommendation only, not yet written into the manuscript. Don't let this get
-buried under Sprint 1 momentum the way the RQ-numbering item nearly did.
+- **Issue**: V-B and VI-B (manuscript lives outside this repo) report the in-sample threshold result from `tools/train_triage_model.py` (validation ECE 0.000, precision 0.867), which is leak-inflated because the isotonic calibrator and tau sweep share the validation split. Task 1.2's nested-CV rerun (`bench/experiments/nested_cv_threshold.py`, tracked in `manifest.sha256`) establishes the out-of-sample numbers.
+- **Required manuscript updates**:
+  - **V-B**: Replace the in-sample result with the OOF operating point: `tau* = 0.7418`, precision `0.8684`, recall `0.1213`, coverage `13.97%` (explicitly noting that `0.8684` landing near `0.867` is coincidence while recall/coverage dropped).
+  - **VI-B**: State that the one-time test-split check produced `1/2` correct (Wilson 95% CI `[0.0945, 0.9055]`), so the `0.95` target precision claim is neither confirmed nor refuted at deployment scale and usable coverage tops out near `14%`.
 
 ---
 
 ## Summary
 
-- **A6 (Dependency Graph)**: Complete, tested
-- **A8 (Evidence Agent)**: Complete, tested
-- **A9 (Faithfulness Checker)**: Complete, tested (`bench/faithfulness.py`; human rating collection pending)
-- **A10 (Policy Verifier)**: Complete, tested
-- **A7 (Triage)**: Training & nested-CV complete; runtime model loading in `pre/agents/triage.py` still open
-- **A11 (Orchestrator)**: Scaffolded & unit-tested; live end-to-end pipeline + vLLM validation still open
-- **Live Verification Stubs**: `pre/verification.py` and `pre/monitor.py` still raise `NotImplementedError` until a real metrics client is wired (see `DESIGN.md`)
+| Component | Status | Notes |
+|---|---|---|
+| **A6 Dependency Graph** | Complete | Migrated to `rcaground.graph.*`, unit-tested |
+| **A8 Evidence Agent** | Complete | Migrated to `rcaground.agents.evidence`, unit-tested |
+| **A9 Faithfulness Checker** | Complete (automated) | Migrated to `rcaground.bench.faithfulness`; human-rating collection still open |
+| **A10 Policy Verifier** | Complete | `pre/policy/action_catalog.py` & `pre/policy/verifier.py`, unit-tested |
+| **Live API & Telemetry Client** | Complete | `pre/telemetry/metrics_client.py` (Prometheus + safe `unverified` fallback), constant-time auth, configurable CORS |
+| **A7 Calibrated Triage** | Partial | Training & nested-CV complete; `get_triage_model()` requires persisted artifact (`models/triage_multisystem.joblib` not committed) |
+| **A11 Orchestrator & vLLM** | Partial | Unit-tested; live vLLM validation & full cache-replay ledger diff open |
+| **A13 Online Testbed / RQ4–RQ5** | Open | `pre/execute/_kubectl` & `pre/verify/kpi_verifier` not committed; no protocol-compliant online run yet |
+| **Paper V-B/VI-B Reframing** | Open | Manuscript sections not yet updated with Task 1.2 nested-CV findings |

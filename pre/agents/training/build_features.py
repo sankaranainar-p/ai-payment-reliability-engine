@@ -19,11 +19,11 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from rcaground.signals.alert_synth import synthesize_alert
+from rcaground.signals.rcaeval import RCAEvalAdapter
 from sklearn.feature_extraction.text import TfidfVectorizer
 
 from pre.agents.triage import KPIFeatures
-from pre.signals.alert_synth import synthesize_alert
-from pre.signals.rcaeval import RCAEvalAdapter
 
 
 def _strip_numbers(text: str) -> str:
@@ -130,7 +130,7 @@ def build_features(
     for alert in alerts:
         rule_ids.append(alert.rule_id if alert.rule_id else "SILENT")
         services.append(alert.service if alert.service else "UNKNOWN")
-        payment_slis.append(alert.payment_sli if alert.payment_sli else "UNKNOWN")
+        payment_slis.append(alert.sli if alert.sli else "UNKNOWN")
 
     # One-hot encode structured features
     structured_data = pd.DataFrame({

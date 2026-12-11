@@ -40,10 +40,9 @@ from pathlib import Path
 import networkx as nx
 import pytest
 import yaml
-
-from pre.signals.openrca import OpenRCABankAdapter
-from pre.signals.rcaeval import RCAEvalAdapter
-from pre.signals.types import FailureCase, GroundTruth, LogEvent, MetricSeries, Span
+from rcaground.signals.openrca import OpenRCABankAdapter
+from rcaground.signals.rcaeval import RCAEvalAdapter
+from rcaground.signals.types import FailureCase, GroundTruth, LogEvent, MetricSeries, Span
 
 REPO_ROOT = Path(__file__).parent.parent.parent
 RCAEVAL_FIXTURE_ROOT = REPO_ROOT / "tests" / "fixtures" / "rcaeval"

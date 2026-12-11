@@ -5,8 +5,8 @@ Tests stage 1 (existence and anomaly) and stage 2 (entailment judgment).
 """
 
 import pytest
-
-from bench.faithfulness import (
+from rcaground.agents.evidence import EvidenceItem, EvidencePack
+from rcaground.bench.faithfulness import (
     FaithfulnessChecker,
     FaithfulnessScore,
     JudgeBackend,
@@ -14,7 +14,7 @@ from bench.faithfulness import (
     compute_faithfulness_metrics,
     nli_probs,
 )
-from pre.agents.evidence import EvidenceItem, EvidencePack
+
 from pre.agents.rca import Claim, RCAResult
 from pre.llm.client import LLMResponse
 
@@ -38,8 +38,9 @@ def _resp(text, truncated):
 
 @pytest.fixture(scope="session")
 def nli_ready():
-    """Load the NLI cross-encoder once; skip NLI tests if it can't be loaded
-    (offline CI with no cached model)."""
+    """Load the NLI cross-encoder once; skip NLI tests if sentence-transformers
+    is not installed or the model cannot be loaded (offline CI)."""
+    pytest.importorskip("sentence_transformers")
     try:
         _get_nli_model()
     except Exception as e:  # noqa: BLE001
@@ -92,7 +93,7 @@ def test_faithfulness_checker_stage1_weak_anomaly():
     assert not score.overall_faithful
 
 
-def test_faithfulness_checker_stage1_pass():
+def test_faithfulness_checker_stage1_pass(nli_ready):
     """Test stage 1 passes with valid anomalous evidence."""
     items = [
         EvidenceItem("kpi:payment:cpu", "kpi", 0.8, "CPU spiked", "payment"),

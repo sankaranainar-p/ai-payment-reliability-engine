@@ -22,14 +22,13 @@ from __future__ import annotations
 import networkx as nx
 from hypothesis import given, settings
 from hypothesis import strategies as st
-
-from pre.signals.alert_synth import (
+from rcaground.signals.alert_synth import (
     _robust_z_scores,
     _select_template_style,
     synthesize_alert,
     synthesize_alerts_summary,
 )
-from pre.signals.types import FailureCase, MetricSeries
+from rcaground.signals.types import FailureCase, MetricSeries
 
 _TIMES = tuple(range(0, 1200, 60))  # 20 samples, 60s apart, matching OpenRCA's native metric cadence
 _MIDPOINT_INDEX = len(_TIMES) // 2  # baseline/breach boundary index, mirrors synthesize_alert's own split
@@ -97,7 +96,7 @@ def test_latency_degradation_rule_fires_on_latency_suffix_spike():
     alert = synthesize_alert(case)
     assert not alert.silent
     assert alert.rule_id == "latency_degradation"
-    assert alert.payment_sli == "checkout_latency_p99"
+    assert alert.sli == "latency_p99"
     assert alert.sli_source == "sli_map_exact"
 
 
@@ -106,7 +105,7 @@ def test_error_rate_spike_rule_fires_on_error_suffix_spike():
     alert = synthesize_alert(case)
     assert not alert.silent
     assert alert.rule_id == "error_rate_spike"
-    assert alert.payment_sli == "authorisation_success_rate"
+    assert alert.sli == "success_rate"
     assert alert.sli_source == "sli_map_exact"
 
 
@@ -198,7 +197,7 @@ def test_openrca_bank_sli_falls_back_to_rule_hint():
     case = _make_case("t-bank", {"Tomcat01:cpu": _flat_then_spike(5.0, 95.0)}, system="openrca_bank")
     alert = synthesize_alert(case)
     assert not alert.silent
-    assert alert.payment_sli is not None
+    assert alert.sli is not None
     assert alert.sli_source in ("sli_map_keyword", "rule_hint")
 
 

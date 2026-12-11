@@ -28,10 +28,10 @@ from dataclasses import replace
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from pre.agents.evidence import EvidenceRanker, EvidencePack, _sort_key  # noqa: E402
+from rcaground.agents.evidence import EvidenceRanker, EvidencePack, _sort_key  # noqa: E402
 from pre.agents.training.featurize import PACK_FEATURE_NAMES, featurize_pack, metric_family  # noqa: E402
-from pre.signals.alert_synth import synthesize_alert  # noqa: E402
-from pre.signals.rcaeval import RCAEvalAdapter  # noqa: E402
+from rcaground.signals.alert_synth import synthesize_alert  # noqa: E402
+from rcaground.signals.rcaeval import RCAEvalAdapter  # noqa: E402
 
 RCAEVAL_DATASETS = ["RE1-OB", "RE1-SS", "RE2-TT"]
 
